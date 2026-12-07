@@ -25,6 +25,7 @@ row because the effect size depends on it.
 | **F8** | A linear model through the same backend loses nothing | +0.04 pp static, +0.04 dynamic | long-tailed |
 | **F9** | Why: transformer activations are 10x more outlier-heavy | ratio 38.0 against 3.8 for TF-IDF | 64 calib rows |
 | **F10** | Both remedies cost less than the measurement can resolve | +0.08 and +0.36 ms on 129.8 | SM-T733 |
+| **F11** | The dose-response belongs to the architecture, not the data | -6.04 pp/decade against +0.02 | five ratios |
 
 ---
 
@@ -297,6 +298,47 @@ chip should be confirmed before either is quoted.
 
 ---
 
+## F11. The dose-response is a property of the architecture, not of the imbalance
+
+`MECHANISM` `DOSE RESPONSE` `MODEL CAPACITY` `FIVE RATIOS` `95% TARGET`
+
+F5 established that imbalance amplifies the coverage loss by 6.04 points per
+decade. That could have been a property of the data: harder splits, more
+damage, whatever the model. Running the linear baseline over the same five
+splits, through the same backend and the same scheme, separates the two.
+
+| Ratio | DistilBERT | TF-IDF linear |
+|---|---:|---:|
+| 1:1 | -0.33 pp | +0.03 pp |
+| 3:1 | -1.05 pp | -0.11 pp |
+| 10:1 | -4.67 pp | -0.04 pp |
+| 33:1 | -8.12 pp | +0.04 pp |
+| 100:1 | **-12.00 pp** | +0.01 pp |
+
+Log-linear fits across the five ratios:
+
+| Model | Slope | R2 | Range |
+|---|---:|---:|---|
+| DistilBERT | **-6.04 pp/decade** | 0.966 | -0.33 to -12.00 |
+| TF-IDF linear | **+0.02 pp/decade** | 0.107 | -0.11 to +0.04 |
+
+The transformer's loss grows thirty-six fold across the sweep. The linear
+model's does not move: its five values span 0.15 points in total, it has no
+slope worth reporting, and the fit explains almost none of what little
+variation there is.
+
+Both models face the same splits, the same static calibration from the same
+512 rows, the same quantiser and the same runtime. Imbalance therefore does
+not cause the loss. It raises the price of an architecture that is already
+vulnerable, and leaves one that is not untouched.
+
+Imbalance does make both models worse at the task, as it must: the linear
+model's full-precision coverage falls from 91.91 per cent to 31.04 per cent
+across the same range. That is the task becoming harder. The quantisation
+penalty on top of it stays at zero.
+
+---
+
 ## Scope
 
 One corpus (AG News, pinned 23 October 2026), one architecture (DistilBERT),
@@ -314,6 +356,7 @@ Generalisation across corpora and architectures is untested.
 | F9 | `experiments/run_activation_ranges.py` | `results/raw/activation_ranges.json` |
 | F8, F9 figure | `scripts/make_figures.py` | `results/figures/09_model_family.pdf` |
 | F10 | `device/run_benchmark.sh` | `results/device/latency_sm-t733.json` |
+| F11 | `run_linear_onnx.py` over five variants, then `run_linear_analysis.py` | `results/figures/10_dose_response_by_family.pdf` |
 
 Both read committed probability matrices in `results/probs/` and need no GPU.
 The matrices are produced by `experiments/train_transformer.py` and

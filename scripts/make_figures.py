@@ -606,6 +606,43 @@ def fig_model_family():
     fig.tight_layout(w_pad=2.0)
     return save(fig, "09_model_family")
 
+SWEEP = [("balanced", 1.0), ("lt_r3", 3.0), ("lt_r10", 10.0),
+         ("long_tailed", 33.3), ("lt_r100", 100.0)]
+
+
+def fig_dose_response_by_family():
+    """The transformer's loss grows with imbalance; the linear model's does not."""
+    fig, ax = plt.subplots(figsize=(5.4, 3.4))
+    x = np.array([r for _, r in SWEEP])
+    lx = np.log10(x)
+
+    t = np.array([transformer_delta(v) for v, _ in SWEEP])
+    tm, tsem = t.mean(1), t.std(1, ddof=1) / np.sqrt(t.shape[1])
+    l = np.array([linear_delta(v) for v, _ in SWEEP])
+
+    for y, sem, colour, marker, label in (
+            (tm, tsem, FIXED_SCALES, "s", "DistilBERT"),
+            (l, None, FREE_SCALES, "o", "TF-IDF linear")):
+        b1, b0 = np.polyfit(lx, y, 1)
+        grid = np.linspace(lx.min(), lx.max(), 50)
+        ax.plot(10 ** grid, b0 + b1 * grid, color=colour, lw=1.0, alpha=0.5,
+                zorder=2)
+        ax.errorbar(x, y, yerr=sem, fmt=marker, ms=5.5, color=colour,
+                    ecolor=colour, elinewidth=1.2, capsize=2.5, zorder=3,
+                    label=f"{label}, {b1:+.2f} pp/decade")
+
+    ax.axhline(0, color=COLOUR["fp32"], ls="--", lw=1.0, zorder=1)
+    ax.set_xscale("log")
+    ax.set_xticks(x)
+    ax.set_xticklabels([f"{r:g}:1" for r in x])
+    ax.set_xlabel("imbalance ratio of the training split")
+    ax.set_ylabel("change in coverage at static INT8 (points)")
+    ax.legend(loc="lower left", fontsize=7.5)
+    ax.set_title("Only the transformer degrades, and it degrades with imbalance",
+                 fontsize=8.5, loc="left", pad=8)
+    fig.tight_layout()
+    return save(fig, "10_dose_response_by_family")
+
 if __name__ == "__main__":
     import matplotlib
     matplotlib.use("Agg")
@@ -622,7 +659,9 @@ if __name__ == "__main__":
                            fig_scheme_decomposition),
                           ("08_imbalance_dose_response",
                            fig_imbalance_dose_response),
-                          ("09_model_family", fig_model_family)):
+                          ("09_model_family", fig_model_family),
+                          ("10_dose_response_by_family",
+                           fig_dose_response_by_family)):
         builder()
         plt.close("all")
         print(" ", name)
