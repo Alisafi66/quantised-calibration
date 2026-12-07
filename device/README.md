@@ -4,6 +4,41 @@ Measures inference latency for each precision on an Android device through
 ONNX Runtime, with conditions interleaved so that thermal drift affects them
 equally.
 
+## Running it from Windows
+
+The phone may be plugged into the machine with the GPU rather than the one the
+binary was built on. Nothing needs compiling there: the stripped arm64 binary
+is committed, 773 KB, statically linked against libstdc++.
+
+Two things that machine needs:
+
+```powershell
+# Google's platform-tools, for adb
+Invoke-WebRequest https://dl.google.com/android/repository/platform-tools-latest-windows.zip -OutFile $env:TEMP\pt.zip
+Expand-Archive $env:TEMP\pt.zip -DestinationPath $env:USERPROFILE -Force
+$env:ADB = "$env:USERPROFILE\platform-tools\adb.exe"
+```
+
+```powershell
+# the ONNX Runtime Android library, fetched from Maven rather than committed
+$V = "1.20.0"
+Invoke-WebRequest "https://repo1.maven.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/$V/onnxruntime-android-$V.aar" -OutFile $env:TEMP\ort.aar
+Expand-Archive -LiteralPath $env:TEMP\ort.aar -DestinationPath $env:TEMP\ortaar -Force
+New-Item -ItemType Directory -Force device\ort\lib | Out-Null
+Copy-Item $env:TEMP\ortaar\jni\arm64-v8a\libonnxruntime.so device\ort\lib\
+```
+
+Then, from the repository root:
+
+```powershell
+$env:TEMPERATURE="1.37"; $env:QHAT="0.90"
+.\device\run_benchmark.ps1 -Models models\balanced_seed0
+```
+
+`run_benchmark.ps1` does what the shell script does and writes the same JSON,
+including the `remedy_overhead` block. The runtime version must match the one
+the binary was linked against, which is why it is pinned above.
+
 ## Building
 
 The ONNX Runtime Android library is fetched from Maven rather than committed,

@@ -34,4 +34,6 @@ venv/
 .cursor/
 # the ORT Android library is 17 MB and fetched from Maven; see device/README
 device/ort/
-device/bench
+# the stripped arm64 binary is 773 KB and travels with the repository, so
+# the machine the phone is plugged into needs no NDK and no compiler
+!device/bench
