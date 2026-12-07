@@ -1,0 +1,100 @@
+{
+  "derived_from": "train_balanced.jsonl",
+  "derived_utc": "2026-12-07T22:24:54Z",
+  "seed": 0,
+  "classes": [
+    "World",
+    "Sports",
+    "Business",
+    "Sci/Tech"
+  ],
+  "note": "Additive. The pinned splits and manifest.json are untouched.",
+  "splits": {
+    "train_lt_r1": {
+      "n": 114000,
+      "sha256": "53f45a2134cff177bf0bf6a90c5d870b3cea974ff8eebffc85402a72065daeb9",
+      "keep_fractions": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "imbalance_ratio": 1.0,
+      "class_counts": {
+        "World": 28500,
+        "Sports": 28500,
+        "Business": 28500,
+        "Sci/Tech": 28500
+      }
+    },
+    "train_lt_r3": {
+      "n": 72105,
+      "sha256": "93aad7c7be7157c1b2d6f6dd91cbad67a6975a59c5b6a57970e65002a03265e2",
+      "keep_fractions": [
+        1.0,
+        0.7,
+        0.5,
+        0.33
+      ],
+      "imbalance_ratio": 3.0303030303030303,
+      "class_counts": {
+        "World": 28500,
+        "Sports": 19950,
+        "Business": 14250,
+        "Sci/Tech": 9405
+      }
+    },
+    "train_lt_r10": {
+      "n": 51300,
+      "sha256": "a538561df8cc41ef8fd7cdd91db6a6853f472736a167c3b3a1f8b10c1d77d9a0",
+      "keep_fractions": [
+        1.0,
+        0.5,
+        0.2,
+        0.1
+      ],
+      "imbalance_ratio": 10.0,
+      "class_counts": {
+        "World": 28500,
+        "Sports": 14250,
+        "Business": 5700,
+        "Sci/Tech": 2850
+      }
+    },
+    "train_lt_r33": {
+      "n": 40755,
+      "sha256": "439bb50e5de1e3f7b43d3772e8f55555fc5b2c38f90e515cb5e751066b4b3314",
+      "keep_fractions": [
+        1.0,
+        0.3,
+        0.1,
+        0.03
+      ],
+      "imbalance_ratio": 33.333333333333336,
+      "class_counts": {
+        "World": 28500,
+        "Sports": 8550,
+        "Business": 2850,
+        "Sci/Tech": 855
+      }
+    },
+    "train_lt_r100": {
+      "n": 35910,
+      "sha256": "b87d1c9c92f95b18264945aea5ae9d98ba4aa920873d1aa2263a42ea19fa79b5",
+      "keep_fractions": [
+        1.0,
+        0.2,
+        0.05,
+        0.01
+      ],
+      "imbalance_ratio": 100.0,
+      "class_counts": {
+        "World": 28500,
+        "Sports": 5700,
+        "Business": 1425,
+        "Sci/Tech": 285
+      }
+    }
+  },
+  "lt_r33_matches_pinned": true
+}
