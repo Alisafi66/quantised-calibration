@@ -24,6 +24,9 @@ row because the effect size depends on it.
 | **F7** | Expected calibration error is blind in every condition | all \|t\| below 0.70, six arms | long-tailed |
 | **F8** | A linear model through the same backend loses nothing | +0.04 pp static, +0.04 dynamic | long-tailed |
 | **F9** | Why: transformer activations are 10x more outlier-heavy | ratio 38.0 against 3.8 for TF-IDF | 64 calib rows |
+| **F10** | Both remedies cost less than the measurement can resolve | +0.08 and +0.36 ms on 129.8 | SM-T733 |
+| **F11** | The dose-response belongs to the architecture, not the data | -6.04 pp/decade against +0.02 | five ratios |
+| **F12** | The simulation it replaced was faithful, not wrong | coverage agrees to 0.03 pp | two splits |
 
 ---
 
@@ -247,6 +250,130 @@ table should not be paired with the coverage results elsewhere in this sheet.
 
 ---
 
+## F10. Neither remedy costs anything the device can measure
+
+`RQ3(C)` `DEVICE` `REMEDY OVERHEAD` `INTERLEAVED` `SM-T733`
+
+The overhead of each remedy was previously argued from the arithmetic rather
+than measured. It is now measured where it would run, with the remedy applied
+inside the timed region. Plain INT8 performs the softmax and argmax any
+deployed classifier performs, so the difference between the rows is the remedy
+alone.
+
+Samsung Galaxy Tab S7 FE, 200 iterations per condition, five interleaved
+rounds, batch 1, one thread. Battery temperature 28.6 C before and 29.2 C
+after.
+
+| Condition | p50 | p95 | Against INT8 | Added |
+|---|---:|---:|---:|---:|
+| INT8 | 129.822 ms | 130.951 ms | 1.0000 | - |
+| INT8 + temperature scaling | 129.903 ms | 134.540 ms | 1.0006 | **+0.081 ms** |
+| INT8 + split conformal | 130.186 ms | 133.489 ms | 1.0028 | **+0.364 ms** |
+
+The right comparison is not against zero but against what the method can
+resolve. The baseline's own spread, p95 less p50, is 1.129 ms. Temperature
+scaling adds 0.07 of that spread and conformal prediction 0.32. Both costs sit
+below the run-to-run variation of the measurement that produced them, so the
+honest statement is that neither remedy has a cost this protocol can detect,
+not that the cost is some particular number.
+
+**The measurement replicates.** The same device five weeks after the first
+run, against the medians of the two runs recorded on 3 November:
+
+| | 3 November | 7 December | Drift |
+|---|---:|---:|---:|
+| FP32 | 339.51 ms | 348.21 ms | +2.6% |
+| INT8 | 126.27 ms | 129.82 ms | +2.8% |
+| INT4 | 349.27 ms | 352.87 ms | +1.0% |
+| INT8 speedup | 2.69x | 2.68x | - |
+
+Absolute latencies drift by about three per cent with device state; the ratio
+the dissertation quotes does not.
+
+Two cautions on this file. Its `peak_rss_kb` of 1,199 MB is **five sessions
+held open at once** so that conditions can be interleaved, and is not
+comparable to the per-model memory in Table 5.9, which was measured one graph
+at a time. And `ro.board.platform` reports `lahaina`, the platform family,
+where the November record names SM7325; the two are not in conflict but the
+chip should be confirmed before either is quoted.
+
+---
+
+## F11. The dose-response is a property of the architecture, not of the imbalance
+
+`MECHANISM` `DOSE RESPONSE` `MODEL CAPACITY` `FIVE RATIOS` `95% TARGET`
+
+F5 established that imbalance amplifies the coverage loss by 6.04 points per
+decade. That could have been a property of the data: harder splits, more
+damage, whatever the model. Running the linear baseline over the same five
+splits, through the same backend and the same scheme, separates the two.
+
+| Ratio | DistilBERT | TF-IDF linear |
+|---|---:|---:|
+| 1:1 | -0.33 pp | +0.03 pp |
+| 3:1 | -1.05 pp | -0.11 pp |
+| 10:1 | -4.67 pp | -0.04 pp |
+| 33:1 | -8.12 pp | +0.04 pp |
+| 100:1 | **-12.00 pp** | +0.01 pp |
+
+Log-linear fits across the five ratios:
+
+| Model | Slope | R2 | Range |
+|---|---:|---:|---|
+| DistilBERT | **-6.04 pp/decade** | 0.966 | -0.33 to -12.00 |
+| TF-IDF linear | **+0.02 pp/decade** | 0.107 | -0.11 to +0.04 |
+
+The transformer's loss grows thirty-six fold across the sweep. The linear
+model's does not move: its five values span 0.15 points in total, it has no
+slope worth reporting, and the fit explains almost none of what little
+variation there is.
+
+Both models face the same splits, the same static calibration from the same
+512 rows, the same quantiser and the same runtime. Imbalance therefore does
+not cause the loss. It raises the price of an architecture that is already
+vulnerable, and leaves one that is not untouched.
+
+Imbalance does make both models worse at the task, as it must: the linear
+model's full-precision coverage falls from 91.91 per cent to 31.04 per cent
+across the same range. That is the task becoming harder. The quantisation
+penalty on top of it stays at zero.
+
+---
+
+## F12. The simulation the backend replaced was faithful
+
+`METHOD` `VALIDATION` `TOOLCHAIN CONFOUND`
+
+Before F8 the linear baseline was quantised by simulating the integer grid in
+NumPy, because a TF-IDF classifier has no ONNX graph worth quantising, while
+the transformer passed through ONNX Runtime. That asymmetry was a real
+confound and is why F8 was run. It does not follow that the simulation was
+wrong, and replacing it does not say either way.
+
+Both are measured here on the same model, the same splits, the same
+calibration sample and the same carried threshold.
+
+| Split | Arm | Coverage gap | Accuracy gap | ECE gap |
+|---|---|---:|---:|---:|
+| balanced | FP32 | 0.00 pp | 0.0000 | 0.0000 |
+| balanced | INT8 | **-0.03 pp** | -0.0001 | 0.0000 |
+| long-tailed | FP32 | 0.00 pp | 0.0000 | -0.0000 |
+| long-tailed | INT8 | **+0.00 pp** | +0.0003 | +0.0003 |
+
+The simulation reproduces the backend to within 0.03 points of coverage, three
+ten-thousandths of accuracy and three ten-thousandths of calibration error.
+
+Two things follow. The RQ1 figures produced with the simulation stand: they
+were unverified rather than wrong, and they are now verified. And F8's null
+result is not an artefact of changing method, because the method it replaced
+gives the same answer.
+
+The confound was still worth removing. A concern that turns out not to bite is
+only known not to bite once it is measured, and the same asymmetry could have
+hidden a real difference.
+
+---
+
 ## Scope
 
 One corpus (AG News, pinned 23 October 2026), one architecture (DistilBERT),
@@ -263,6 +390,9 @@ Generalisation across corpora and architectures is untested.
 | F8 | `experiments/run_linear_onnx.py` then `run_linear_analysis.py` | `results/raw/linear_onnx_analysis_*.json` |
 | F9 | `experiments/run_activation_ranges.py` | `results/raw/activation_ranges.json` |
 | F8, F9 figure | `scripts/make_figures.py` | `results/figures/09_model_family.pdf` |
+| F10 | `device/run_benchmark.sh` | `results/device/latency_sm-t733.json` |
+| F11 | `run_linear_onnx.py` over five variants, then `run_linear_analysis.py` | `results/figures/10_dose_response_by_family.pdf` |
+| F12 | `experiments/run_simulation_check.py` | `results/raw/simulation_check.json` |
 
 Both read committed probability matrices in `results/probs/` and need no GPU.
 The matrices are produced by `experiments/train_transformer.py` and

@@ -80,7 +80,9 @@ def node_roles(graph: pathlib.Path) -> dict[str, list[str]]:
 
 def quantise_int8(fp32: pathlib.Path, out: pathlib.Path, reader: CalibrationDataReader,
                   op_types: tuple[str, ...] = ("MatMul",),
-                  nodes_to_exclude: list[str] | None = None) -> pathlib.Path:
+                  nodes_to_exclude: list[str] | None = None,
+                  calibrate_method=None,
+                  calib_extra: dict | None = None) -> pathlib.Path:
     """Static INT8 on the matrix multiplications, calibrated on the PTQ sample.
 
     Restricting quantisation to MatMul is not a convenience, it is the only
@@ -92,14 +94,27 @@ def quantise_int8(fp32: pathlib.Path, out: pathlib.Path, reader: CalibrationData
     set the scale for a whole tensor, and everything else collapses into a
     couple of levels.  LayerNorm and the attention softmax are left in higher
     precision for the same reason a mobile deployment would leave them there.
+
+    `calibrate_method` selects how the activation range is read off the
+    calibration sample.  The default, MinMax, takes the literal largest value
+    observed, which is the method a single extreme activation destroys.
+    Entropy and Percentile exist to resist exactly that, so passing one is how
+    the question "is it static calibration, or only this static calibrator?"
+    is answered.  Left as None the behaviour is unchanged, so every result
+    produced before this argument existed still reproduces.
     """
     from onnxruntime.quantization.shape_inference import quant_pre_process
     prepped = out.with_suffix(".prep.onnx")
     quant_pre_process(str(fp32), str(prepped), skip_symbolic_shape=True)
+    kwargs = {}
+    if calibrate_method is not None:
+        kwargs["calibrate_method"] = calibrate_method
+    if calib_extra:
+        kwargs["extra_options"] = dict(calib_extra)
     quantize_static(str(prepped), str(out), reader,
                     activation_type=QuantType.QUInt8, weight_type=QuantType.QInt8,
                     per_channel=True, op_types_to_quantize=list(op_types),
-                    nodes_to_exclude=list(nodes_to_exclude or []))
+                    nodes_to_exclude=list(nodes_to_exclude or []), **kwargs)
     prepped.unlink(missing_ok=True)
     return out
 

@@ -1,0 +1,76 @@
+{
+  "batch": 1,
+  "threads": 1,
+  "warmup": 20,
+  "rounds": 5,
+  "temperature": 1.37,
+  "qhat": 0.9,
+  "peak_rss_kb": 1227572,
+  "conditions": {
+    "fp32": {
+      "remedy": "none",
+      "n": 200,
+      "mean_ms": 349.4132,
+      "p50_ms": 348.2104,
+      "p95_ms": 350.5814,
+      "min_ms": 346.2836,
+      "checksum": 0.0
+    },
+    "int8": {
+      "remedy": "none",
+      "n": 200,
+      "mean_ms": 130.1328,
+      "p50_ms": 129.8222,
+      "p95_ms": 130.951,
+      "min_ms": 128.1232,
+      "checksum": 0.0
+    },
+    "int4": {
+      "remedy": "none",
+      "n": 200,
+      "mean_ms": 353.1881,
+      "p50_ms": 352.8749,
+      "p95_ms": 355.8453,
+      "min_ms": 350.4236,
+      "checksum": 0.0
+    },
+    "int8_temperature": {
+      "remedy": "temperature",
+      "n": 200,
+      "mean_ms": 130.4769,
+      "p50_ms": 129.9033,
+      "p95_ms": 134.5404,
+      "min_ms": 129.3438,
+      "checksum": 0.0
+    },
+    "int8_conformal": {
+      "remedy": "conformal",
+      "n": 200,
+      "mean_ms": 130.8978,
+      "p50_ms": 130.1865,
+      "p95_ms": 133.4888,
+      "min_ms": 129.4491,
+      "checksum": 880.0
+    }
+  },
+  "device": {
+    "model": "samsung SM-T733",
+    "soc": "lahaina",
+    "android": "14 (API 34)",
+    "power": "mains, USB connected",
+    "temperature_c_before": 28.6,
+    "temperature_c_after": 29.2
+  },
+  "remedy_overhead": {
+    "int8_temperature": {
+      "p50_ms": 129.9033,
+      "ratio_against_int8": 1.0006,
+      "added_ms": 0.0811
+    },
+    "int8_conformal": {
+      "p50_ms": 130.1865,
+      "ratio_against_int8": 1.0028,
+      "added_ms": 0.3643
+    }
+  }
+}

@@ -1,6 +1,6 @@
 {
   "derived_from": "train_balanced.jsonl",
-  "derived_utc": "2026-11-13T17:02:38Z",
+  "derived_utc": "2026-12-07T22:24:54Z",
   "seed": 0,
   "classes": [
     "World",
