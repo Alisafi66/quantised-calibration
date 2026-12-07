@@ -62,9 +62,14 @@ are parameters rather than fixed constants and the measured cost does not
 depend on their values:
 
 ```bash
-TEMPERATURE=1.37 QHAT=0.90 ./device/run_benchmark.sh models/balanced_seed0 \
-  results/device/latency_<device>.json
+TEMPERATURE=1.37 QHAT=0.90 ./device/run_benchmark.sh models/balanced_seed0
 ```
+
+The output is named after the device it ran on, for example
+`results/device/latency_sm-t733.json`. The script refuses to overwrite an
+existing file unless `FORCE=1` is set, because `results/device/latency.json`
+holds the tablet run the dissertation quotes and a second handset writing to
+that name would destroy it silently.
 
 The script writes a `remedy_overhead` block giving each remedy's median
 latency, its ratio against plain INT8 and the milliseconds it adds.

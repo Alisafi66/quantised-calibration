@@ -21,7 +21,6 @@ set -euo pipefail
 ADB="${ADB:-$HOME/Library/Android/sdk/platform-tools/adb}"
 REMOTE=/data/local/tmp/qcal
 MODELS="${1:-models/balanced_seed0}"
-OUT="${2:-results/device/latency.json}"
 TEMPERATURE="${TEMPERATURE:-1.37}"
 QHAT="${QHAT:-0.90}"
 
@@ -30,6 +29,16 @@ temp() { "$ADB" shell dumpsys battery 2>/dev/null | grep temperature | tr -d '\r
 
 if ! "$ADB" get-state >/dev/null 2>&1; then
   echo "no device: enable USB debugging, connect it, and authorise this host" >&2
+  exit 1
+fi
+
+# The output is named after the device rather than defaulting to one file.
+# `results/device/latency.json` holds the tablet run the dissertation quotes,
+# and a second handset writing to that name would destroy it silently.
+SLUG=$(prop ro.product.model | tr 'A-Z ' 'a-z_' | tr -cd 'a-z0-9_-')
+OUT="${2:-results/device/latency_${SLUG:-unknown}.json}"
+if [ -e "$OUT" ] && [ "${FORCE:-0}" != "1" ]; then
+  echo "$OUT already exists. Pass a different path, or FORCE=1 to replace it." >&2
   exit 1
 fi
 
