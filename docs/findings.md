@@ -24,6 +24,7 @@ row because the effect size depends on it.
 | **F7** | Expected calibration error is blind in every condition | all \|t\| below 0.70, six arms | long-tailed |
 | **F8** | A linear model through the same backend loses nothing | +0.04 pp static, +0.04 dynamic | long-tailed |
 | **F9** | Why: transformer activations are 10x more outlier-heavy | ratio 38.0 against 3.8 for TF-IDF | 64 calib rows |
+| **F10** | Both remedies cost less than the measurement can resolve | +0.08 and +0.36 ms on 129.8 | SM-T733 |
 
 ---
 
@@ -247,6 +248,55 @@ table should not be paired with the coverage results elsewhere in this sheet.
 
 ---
 
+## F10. Neither remedy costs anything the device can measure
+
+`RQ3(C)` `DEVICE` `REMEDY OVERHEAD` `INTERLEAVED` `SM-T733`
+
+The overhead of each remedy was previously argued from the arithmetic rather
+than measured. It is now measured where it would run, with the remedy applied
+inside the timed region. Plain INT8 performs the softmax and argmax any
+deployed classifier performs, so the difference between the rows is the remedy
+alone.
+
+Samsung Galaxy Tab S7 FE, 200 iterations per condition, five interleaved
+rounds, batch 1, one thread. Battery temperature 28.6 C before and 29.2 C
+after.
+
+| Condition | p50 | p95 | Against INT8 | Added |
+|---|---:|---:|---:|---:|
+| INT8 | 129.822 ms | 130.951 ms | 1.0000 | - |
+| INT8 + temperature scaling | 129.903 ms | 134.540 ms | 1.0006 | **+0.081 ms** |
+| INT8 + split conformal | 130.186 ms | 133.489 ms | 1.0028 | **+0.364 ms** |
+
+The right comparison is not against zero but against what the method can
+resolve. The baseline's own spread, p95 less p50, is 1.129 ms. Temperature
+scaling adds 0.07 of that spread and conformal prediction 0.32. Both costs sit
+below the run-to-run variation of the measurement that produced them, so the
+honest statement is that neither remedy has a cost this protocol can detect,
+not that the cost is some particular number.
+
+**The measurement replicates.** The same device five weeks after the first
+run, against the medians of the two runs recorded on 3 November:
+
+| | 3 November | 7 December | Drift |
+|---|---:|---:|---:|
+| FP32 | 339.51 ms | 348.21 ms | +2.6% |
+| INT8 | 126.27 ms | 129.82 ms | +2.8% |
+| INT4 | 349.27 ms | 352.87 ms | +1.0% |
+| INT8 speedup | 2.69x | 2.68x | - |
+
+Absolute latencies drift by about three per cent with device state; the ratio
+the dissertation quotes does not.
+
+Two cautions on this file. Its `peak_rss_kb` of 1,199 MB is **five sessions
+held open at once** so that conditions can be interleaved, and is not
+comparable to the per-model memory in Table 5.9, which was measured one graph
+at a time. And `ro.board.platform` reports `lahaina`, the platform family,
+where the November record names SM7325; the two are not in conflict but the
+chip should be confirmed before either is quoted.
+
+---
+
 ## Scope
 
 One corpus (AG News, pinned 23 October 2026), one architecture (DistilBERT),
@@ -263,6 +313,7 @@ Generalisation across corpora and architectures is untested.
 | F8 | `experiments/run_linear_onnx.py` then `run_linear_analysis.py` | `results/raw/linear_onnx_analysis_*.json` |
 | F9 | `experiments/run_activation_ranges.py` | `results/raw/activation_ranges.json` |
 | F8, F9 figure | `scripts/make_figures.py` | `results/figures/09_model_family.pdf` |
+| F10 | `device/run_benchmark.sh` | `results/device/latency_sm-t733.json` |
 
 Both read committed probability matrices in `results/probs/` and need no GPU.
 The matrices are produced by `experiments/train_transformer.py` and
