@@ -20,7 +20,7 @@ cp /tmp/ortaar/jni/arm64-v8a/libonnxruntime.so device/ort/lib/
 NDK=$HOME/Library/Android/sdk/ndk/28.2.13676358
 $NDK/toolchains/llvm/prebuilt/darwin-x86_64/bin/aarch64-linux-android29-clang++ \
   -std=c++17 -O2 -fPIE -pie -static-libstdc++ \
-  -Idevice/ort/include -Ldevice/ort/lib -lonnxruntime \
+  -Idevice -Idevice/ort/include -Ldevice/ort/lib -lonnxruntime \
   -Wl,-rpath,'$ORIGIN' -o device/bench device/bench.cpp
 ```
 
@@ -37,7 +37,56 @@ Enable USB debugging on the device, connect it, authorise the host, then:
 
 The script pushes the binary, the runtime and the three graphs, records the
 battery temperature either side of the run, and writes the results with the
-device profile attached.
+device profile attached. The profile is read from the device with `getprop`,
+so the same script serves more than one handset without editing.
 
 Latency depends on graph structure rather than on weight values, so one seed is
 sufficient.
+
+## Remedy overhead
+
+RQ3(c) asks what each remedy costs where it would run. Two conditions reuse the
+INT8 graph and add the remedy's arithmetic after inference, inside the timed
+region:
+
+| Condition | What it adds |
+|---|---|
+| `int8` | softmax and argmax, which any deployed classifier performs |
+| `int8_temperature` | a division of every logit by the fitted scalar, before the softmax |
+| `int8_conformal` | a comparison of every class probability against the calibrated quantile |
+
+Because the plain INT8 condition already performs the decision, the difference
+between the rows is the remedy and nothing else. The temperature and the
+quantile change what is decided, never how much arithmetic it takes, so they
+are parameters rather than fixed constants and the measured cost does not
+depend on their values:
+
+```bash
+TEMPERATURE=1.37 QHAT=0.90 ./device/run_benchmark.sh models/balanced_seed0 \
+  results/device/latency_<device>.json
+```
+
+The script writes a `remedy_overhead` block giving each remedy's median
+latency, its ratio against plain INT8 and the milliseconds it adds.
+
+## Checking the arithmetic without a device
+
+The decision is in `decide.h` so that it can be compiled on the host, where
+`device/test_decide.cpp` checks it against its own definitions: that the
+predicted class is the argmax, that temperature cannot change which class wins,
+that a confident row yields a singleton conformal set and a uniform row yields
+all four labels, and that subtracting the peak keeps large logits finite.
+
+`tests/test_device_decide.py` runs that check with the rest of the suite and
+skips when no host compiler is present. A benchmark that timed the wrong
+arithmetic would report a plausible cost for an operation nobody performs.
+
+## iOS
+
+The same ONNX graphs run under onnxruntime-objc on iOS, but the harness here
+is Android only: it depends on `adb` for deployment and on
+`dumpsys battery` for the temperature either side of the run. An iPhone
+measurement needs a small Xcode project embedding the three graphs, the same
+interleaved loop, and a thermal reading from `ProcessInfo.thermalState`, which
+is coarser than the battery temperature used here and should be reported as
+such.
