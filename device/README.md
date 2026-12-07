@@ -22,8 +22,10 @@ $env:ADB = "$env:USERPROFILE\platform-tools\adb.exe"
 ```powershell
 # the ONNX Runtime Android library, fetched from Maven rather than committed
 $V = "1.20.0"
-Invoke-WebRequest "https://repo1.maven.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/$V/onnxruntime-android-$V.aar" -OutFile $env:TEMP\ort.aar
-Expand-Archive -LiteralPath $env:TEMP\ort.aar -DestinationPath $env:TEMP\ortaar -Force
+# saved as .zip because PowerShell 5.1's Expand-Archive refuses any other
+# extension, although an .aar is a zip
+Invoke-WebRequest "https://repo1.maven.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/$V/onnxruntime-android-$V.aar" -OutFile $env:TEMP\ort.zip
+Expand-Archive -LiteralPath $env:TEMP\ort.zip -DestinationPath $env:TEMP\ortaar -Force
 New-Item -ItemType Directory -Force device\ort\lib | Out-Null
 Copy-Item $env:TEMP\ortaar\jni\arm64-v8a\libonnxruntime.so device\ort\lib\
 ```
