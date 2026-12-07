@@ -262,6 +262,7 @@ Generalisation across corpora and architectures is untested.
 | F2, F3, F4, F7 | `experiments/run_scheme_analysis.py` | `results/raw/scheme_decomposition_long_tailed.json` |
 | F8 | `experiments/run_linear_onnx.py` then `run_linear_analysis.py` | `results/raw/linear_onnx_analysis_*.json` |
 | F9 | `experiments/run_activation_ranges.py` | `results/raw/activation_ranges.json` |
+| F8, F9 figure | `scripts/make_figures.py` | `results/figures/09_model_family.pdf` |
 
 Both read committed probability matrices in `results/probs/` and need no GPU.
 The matrices are produced by `experiments/train_transformer.py` and

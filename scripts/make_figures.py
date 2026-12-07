@@ -27,6 +27,7 @@ from qcal.metrics import (aurc, coverage_and_precision,  # noqa: E402
 PROBS = pathlib.Path("results/probs")
 SCHEME = PROBS / "scheme"
 OUT = pathlib.Path("results/figures")
+RAW = pathlib.Path("results/raw")
 SEEDS = [0, 1, 2, 3, 4]
 VARIANTS = ["balanced", "long_tailed"]
 PRECISIONS = ["fp32", "int8", "int4"]
@@ -515,6 +516,96 @@ def fig_imbalance_dose_response():
 
 
 
+def linear_delta(variant: str) -> float:
+    """Coverage change at static INT8 for the linear baseline, in points.
+
+    Recomputed from the committed probability matrices rather than read from a
+    results file, so the figure cannot drift away from the data behind it.
+    """
+    cal = np.load(PROBS / "linear" / f"{variant}_prob_calib.npz")
+    test = np.load(PROBS / "linear" / f"{variant}_test.npz")
+    th = threshold_for_target_precision(
+        cal["fp32"].max(1), (cal["fp32"].argmax(1) == cal["label"]).astype(float), 0.95)
+    out = []
+    for arm in ("fp32", "int8_static"):
+        pr = test[arm]
+        c, _ = coverage_and_precision(
+            pr.max(1), (pr.argmax(1) == test["label"]).astype(float), th)
+        out.append(100 * c)
+    return out[1] - out[0]
+
+
+def transformer_delta(variant: str):
+    """Per-seed coverage change at static INT8 for the transformer, in points."""
+    d = []
+    for seed in SEEDS:
+        test, cal = load(variant, seed)
+        th = threshold_for_target_precision(*conf_corr(cal, "fp32"), 0.95)
+        f, _ = coverage_and_precision(*conf_corr(test, "fp32"), th)
+        q, _ = coverage_and_precision(*conf_corr(test, "int8"), th)
+        d.append(100 * (q - f))
+    return np.array(d)
+
+
+def fig_model_family():
+    """The loss needs a transformer, and the activations say why."""
+    import json
+    ranges = json.loads((RAW / "activation_ranges.json").read_text())
+
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.9),
+                             gridspec_kw={"width_ratios": [1.25, 1.0]})
+
+    ax = axes[0]
+    rows = []
+    for variant, label in (("long_tailed", "long-tailed"), ("balanced", "balanced")):
+        t = transformer_delta(variant)
+        rows.append((f"DistilBERT, {label}", t.mean(),
+                     t.std(ddof=1) / np.sqrt(len(SEEDS)), FIXED_SCALES, "s"))
+        rows.append((f"TF-IDF linear, {label}", linear_delta(variant),
+                     0.0, FREE_SCALES, "o"))
+    ys = np.arange(len(rows))[::-1]
+    for y, (label, m, sem, colour, marker) in zip(ys, rows):
+        ax.errorbar(m, y, xerr=sem if sem else None, fmt=marker, ms=5.5,
+                    color=colour, ecolor=colour, elinewidth=1.2, capsize=2.5,
+                    zorder=3)
+        ax.text(0.75, y, f"{m:+.2f}", va="center", ha="left", fontsize=7.5,
+                color="#555555")
+    ax.axvline(0, color=COLOUR["fp32"], ls="--", lw=1.0, zorder=1)
+    ax.set_yticks(ys)
+    ax.set_yticklabels([r[0] for r in rows], fontsize=8)
+    ax.set_xlabel("change in coverage at static INT8 (points)")
+    ax.set_xlim(-10.0, 3.0)
+    ax.set_ylim(-0.8, len(rows) - 0.3)
+    ax.set_title("a. same backend, same scheme, two model families",
+                 fontsize=8.5, loc="left", pad=8)
+
+    ax = axes[1]
+    # One scale per tensor means the largest value sets the step size for every
+    # other, so this ratio is what decides how much of the grid a typical value
+    # is left with. A log axis, because the two families differ by an order of
+    # magnitude and the worst tensor by two.
+    tr = [t["max"] / t["median"] for t in ranges["transformer"] if t["median"] > 0]
+    rng = np.random.default_rng(0)
+    ax.scatter(rng.normal(1.0, 0.045, len(tr)), tr, s=14, color=FIXED_SCALES,
+               alpha=0.55, edgecolors="none", zorder=2)
+    ax.scatter([0.0], [ranges["tfidf_ratio"]], s=40, marker="o",
+               color=FREE_SCALES, zorder=3)
+    for x, v in ((0.0, ranges["tfidf_ratio"]), (1.0, float(np.median(tr)))):
+        ax.hlines(v, x - 0.16, x + 0.16, color="#555555", lw=1.2, zorder=4)
+        ax.text(x + 0.2, v, f"{v:.1f}", fontsize=7.5, va="center",
+                color="#555555")
+    ax.set_yscale("log")
+    ax.set_xticks([0.0, 1.0])
+    ax.set_xticklabels(["TF-IDF\nfeatures", "DistilBERT\n48 MatMul operands"],
+                       fontsize=8)
+    ax.set_xlim(-0.45, 1.65)
+    ax.set_ylabel("largest value / median value")
+    ax.set_title("b. what one fixed scale must cover",
+                 fontsize=8.5, loc="left", pad=8)
+
+    fig.tight_layout(w_pad=2.0)
+    return save(fig, "09_model_family")
+
 if __name__ == "__main__":
     import matplotlib
     matplotlib.use("Agg")
@@ -530,7 +621,8 @@ if __name__ == "__main__":
                           ("07_scheme_decomposition",
                            fig_scheme_decomposition),
                           ("08_imbalance_dose_response",
-                           fig_imbalance_dose_response)):
+                           fig_imbalance_dose_response),
+                          ("09_model_family", fig_model_family)):
         builder()
         plt.close("all")
         print(" ", name)
