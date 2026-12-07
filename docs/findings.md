@@ -22,6 +22,8 @@ row because the effect size depends on it.
 | **F5** | Imbalance amplifies the effect, it does not create it | -6.04 pp per decade, R2 = 0.966 | five ratios |
 | **F6** | The effect is not an artefact of the starved classes | -5.78 pp with the two rarest removed | long-tailed |
 | **F7** | Expected calibration error is blind in every condition | all \|t\| below 0.70, six arms | long-tailed |
+| **F8** | A linear model through the same backend loses nothing | +0.04 pp static, +0.04 dynamic | long-tailed |
+| **F9** | Why: transformer activations are 10x more outlier-heavy | ratio 38.0 against 3.8 for TF-IDF | 64 calib rows |
 
 ---
 
@@ -178,6 +180,73 @@ selective prediction depends on.
 
 ---
 
+## F8. The loss needs a transformer: a linear model through the same backend keeps its coverage
+
+`MECHANISM` `MODEL CAPACITY` `ONNX RUNTIME` `95% TARGET` `DETERMINISTIC`
+
+The published RQ1 comparison quantised the TF-IDF classifier by simulation in
+NumPy while the transformer passed through ONNX Runtime, so a difference
+between them could have been the toolchain. The linear classifier is now
+exported to ONNX and quantised by the same static MatMul-only path, calibrated
+on the same 512-row sample, and scored through the same runtime.
+
+Coverage at a threshold carried from FP32, long-tailed split:
+
+| Arm | Activation scales | Accuracy | Coverage | dC |
+|---|---|---|---|---|
+| FP32 | float | 0.7688 | 46.93% | - |
+| INT8 static | fixed, 512 rows | 0.7692 | 46.97% | **+0.04 pp** |
+| INT8 dynamic | per input | 0.7693 | 46.97% | +0.04 pp |
+| INT8 weight-only | float | 0.7687 | 46.95% | +0.01 pp |
+
+Balanced split, where the linear model reaches 0.9208 accuracy against the
+transformer's 0.9420, so the two are comparable instruments:
+
+| Arm | Accuracy | Coverage | dC |
+|---|---|---|---|
+| FP32 | 0.9208 | 91.91% | - |
+| INT8 static | 0.9211 | 91.93% | **+0.03 pp** |
+| INT8 dynamic | 0.9213 | 91.88% | -0.03 pp |
+
+The transformer loses 8.12 points on the long-tailed split and 0.33 on the
+balanced one. The linear model loses nothing on either, and the contrast
+between static and dynamic scales, worth 6.64 points on the transformer, is
+worth 0.00 here.
+
+The result is not an artefact of a weak baseline. On the balanced split the
+linear model is within 2.1 points of the transformer's accuracy and answers
+91.91 per cent of inputs, and still shows no loss.
+
+The linear model is deterministic given its training split, so there is no
+seed spread to pair over; intervals are from resampling the evaluation set.
+
+## F9. Why: the activations the two models present to a fixed scale differ by an order of magnitude
+
+`MECHANISM` `ACTIVATION OUTLIERS` `STATIC CALIBRATION`
+
+Static quantisation sets one scale per tensor, so the largest value in that
+tensor fixes the step size for every other value. The ratio of the largest
+absolute value to the median absolute value is therefore what decides how much
+of the integer grid a typical value is left with.
+
+| Model | Tensors measured | Ratio, median | Ratio, worst |
+|---|---|---|---|
+| TF-IDF features | 1 | **3.8** | 3.8 |
+| DistilBERT, MatMul operands | 48 | **38.0** | **928.8** |
+
+TF-IDF values are non-negative, bounded by the transform and 99.9 per cent
+zero, so a fixed scale costs almost nothing. The transformer's worst tensor
+presents a value 929 times its own median, which is the behaviour Dettmers et
+al. (2022) report for transformer encoders and the reason the attention
+matmuls were excluded from the published INT8 arm.
+
+Measured on `models/balanced_seed0/fp32.onnx`, which is an earlier export than
+the one behind the published accuracy figures. Activation structure is a
+property of the architecture rather than of the run, but the numbers in this
+table should not be paired with the coverage results elsewhere in this sheet.
+
+---
+
 ## Scope
 
 One corpus (AG News, pinned 23 October 2026), one architecture (DistilBERT),
@@ -191,6 +260,8 @@ Generalisation across corpora and architectures is untested.
 |---|---|---|
 | F1, F5, F6 | `experiments/run_data_sensitivity.py` | `results/raw/data_sensitivity.json` |
 | F2, F3, F4, F7 | `experiments/run_scheme_analysis.py` | `results/raw/scheme_decomposition_long_tailed.json` |
+| F8 | `experiments/run_linear_onnx.py` then `run_linear_analysis.py` | `results/raw/linear_onnx_analysis_*.json` |
+| F9 | `experiments/run_activation_ranges.py` | `results/raw/activation_ranges.json` |
 
 Both read committed probability matrices in `results/probs/` and need no GPU.
 The matrices are produced by `experiments/train_transformer.py` and
