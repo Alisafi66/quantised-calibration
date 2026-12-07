@@ -26,6 +26,7 @@ row because the effect size depends on it.
 | **F9** | Why: transformer activations are 10x more outlier-heavy | ratio 38.0 against 3.8 for TF-IDF | 64 calib rows |
 | **F10** | Both remedies cost less than the measurement can resolve | +0.08 and +0.36 ms on 129.8 | SM-T733 |
 | **F11** | The dose-response belongs to the architecture, not the data | -6.04 pp/decade against +0.02 | five ratios |
+| **F12** | The simulation it replaced was faithful, not wrong | coverage agrees to 0.03 pp | two splits |
 
 ---
 
@@ -339,6 +340,40 @@ penalty on top of it stays at zero.
 
 ---
 
+## F12. The simulation the backend replaced was faithful
+
+`METHOD` `VALIDATION` `TOOLCHAIN CONFOUND`
+
+Before F8 the linear baseline was quantised by simulating the integer grid in
+NumPy, because a TF-IDF classifier has no ONNX graph worth quantising, while
+the transformer passed through ONNX Runtime. That asymmetry was a real
+confound and is why F8 was run. It does not follow that the simulation was
+wrong, and replacing it does not say either way.
+
+Both are measured here on the same model, the same splits, the same
+calibration sample and the same carried threshold.
+
+| Split | Arm | Coverage gap | Accuracy gap | ECE gap |
+|---|---|---:|---:|---:|
+| balanced | FP32 | 0.00 pp | 0.0000 | 0.0000 |
+| balanced | INT8 | **-0.03 pp** | -0.0001 | 0.0000 |
+| long-tailed | FP32 | 0.00 pp | 0.0000 | -0.0000 |
+| long-tailed | INT8 | **+0.00 pp** | +0.0003 | +0.0003 |
+
+The simulation reproduces the backend to within 0.03 points of coverage, three
+ten-thousandths of accuracy and three ten-thousandths of calibration error.
+
+Two things follow. The RQ1 figures produced with the simulation stand: they
+were unverified rather than wrong, and they are now verified. And F8's null
+result is not an artefact of changing method, because the method it replaced
+gives the same answer.
+
+The confound was still worth removing. A concern that turns out not to bite is
+only known not to bite once it is measured, and the same asymmetry could have
+hidden a real difference.
+
+---
+
 ## Scope
 
 One corpus (AG News, pinned 23 October 2026), one architecture (DistilBERT),
@@ -357,6 +392,7 @@ Generalisation across corpora and architectures is untested.
 | F8, F9 figure | `scripts/make_figures.py` | `results/figures/09_model_family.pdf` |
 | F10 | `device/run_benchmark.sh` | `results/device/latency_sm-t733.json` |
 | F11 | `run_linear_onnx.py` over five variants, then `run_linear_analysis.py` | `results/figures/10_dose_response_by_family.pdf` |
+| F12 | `experiments/run_simulation_check.py` | `results/raw/simulation_check.json` |
 
 Both read committed probability matrices in `results/probs/` and need no GPU.
 The matrices are produced by `experiments/train_transformer.py` and
