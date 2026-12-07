@@ -39,7 +39,7 @@ sys.path.insert(0, str(HERE))
 
 from onnxruntime.quantization import CalibrationMethod  # noqa: E402
 from qcal.onnx_quant import (EncodedReader, assert_quantised,  # noqa: E402
-                             model_size_mb, quantise_int8, run_session)
+                             model_size_mb, quantise_int8_chunked, run_session)
 from run_scheme_decomposition import (check_graph_is_the_published_one,  # noqa: E402
                                       encode_splits, say, softmax, tokeniser)
 
@@ -72,19 +72,29 @@ NEW_ARMS = [a for a, spec in ARMS.items() if not spec.get("published")]
 
 
 def build(fp32: pathlib.Path, out: pathlib.Path, spec: dict,
-          calib: tuple) -> pathlib.Path:
+          calib: tuple, chunk: int) -> pathlib.Path:
     """One arm: static INT8 on the MatMuls, differing only in the calibrator.
 
-    A fresh reader per arm, because a CalibrationDataReader is consumed once
-    and a reused one would silently calibrate the second arm on nothing.
+    The calibration sample is split into chunks of `chunk` rows. Entropy and
+    Percentile hold every intermediate output of the whole sample before
+    merging, which for this encoder at 512 rows exhausts memory and kills the
+    run inside the calibrator. Folding one chunk at a time bounds the memory
+    while the histogram still sees all 512 rows.
+
+    Fresh readers per arm, because a CalibrationDataReader is consumed once
+    and a reused one would calibrate the next arm on nothing.
     """
-    return quantise_int8(fp32, out, EncodedReader(*calib),
-                         calibrate_method=spec["calibrate_method"],
-                         calib_extra=spec["calib_extra"])
+    ids, mask = calib
+    readers = [EncodedReader(ids[i:i + chunk], mask[i:i + chunk])
+               for i in range(0, len(ids), chunk)]
+    return quantise_int8_chunked(fp32, out, readers,
+                                 spec["calibrate_method"],
+                                 calib_extra=spec["calib_extra"])
 
 
 def run_seed(cfg: dict, variant: str, seed: int, arms: list[str],
-             splits: dict, calib: tuple, keep_graphs: bool) -> dict:
+             splits: dict, calib: tuple, keep_graphs: bool,
+             chunk: int) -> dict:
     graph_dir = MODELS / f"{variant}_seed{seed}"
     fp32 = graph_dir / "fp32.onnx"
     if not fp32.exists():
@@ -104,7 +114,7 @@ def run_seed(cfg: dict, variant: str, seed: int, arms: list[str],
         spec = ARMS[arm]
         out = graph_dir / f"{arm}.onnx"
         t0 = time.time()
-        build(fp32, out, spec, calib)
+        build(fp32, out, spec, calib, chunk)
         found = assert_quantised(out, "static", f"{variant} seed {seed} {arm}")
         sizes[arm] = round(model_size_mb(out), 2)
         graphs[arm] = out
@@ -161,6 +171,9 @@ def main() -> None:
                     choices=NEW_ARMS, metavar="ARM",
                     help=f"default: {' '.join(NEW_ARMS)}")
     ap.add_argument("--keep-graphs", action="store_true")
+    ap.add_argument("--calib-chunk", type=int, default=32,
+                    help="calibration rows folded into the histogram at a "
+                         "time; lower it if the calibrator runs out of memory")
     args = ap.parse_args()
 
     cfg = yaml.safe_load(open(args.config))
@@ -168,7 +181,8 @@ def main() -> None:
 
     say(f"calibration methods on {args.variant}, seeds {seeds}")
     say(f"arms: {', '.join(f'{a} ({ARMS[a]['method']})' for a in args.arms)}")
-    say("against the published int8_static, which is MinMax\n")
+    say(f"against the published int8_static, which is MinMax")
+    say(f"calibration folded {args.calib_chunk} rows at a time\n")
 
     encode = tokeniser(cfg)
     splits = encode_splits(encode)
@@ -183,7 +197,7 @@ def main() -> None:
 
     t0 = time.time()
     records = [run_seed(cfg, args.variant, s, args.arms, splits, calib,
-                        args.keep_graphs) for s in seeds]
+                        args.keep_graphs, args.calib_chunk) for s in seeds]
 
     manifest = OUT / f"manifest_calib_{args.variant}.json"
     manifest.write_text(json.dumps(
@@ -191,6 +205,9 @@ def main() -> None:
          "arms": {a: {k: v for k, v in ARMS[a].items()
                       if k in ("method", "calib_extra")} for a in args.arms},
          "baseline": "int8_static (MinMax), from the published probabilities",
+         "calibration_chunk_rows": args.calib_chunk,
+         "note": ("Entropy is unaffected by chunking; Percentile bins are set "
+                  "by the first chunk, so its arms are chunked percentile."),
          "runs": records}, indent=2) + "\n")
     say(f"\n{len(records)} seed(s) in {(time.time() - t0) / 60:.1f} min")
     say(f"manifest: {manifest}")

@@ -119,6 +119,66 @@ def quantise_int8(fp32: pathlib.Path, out: pathlib.Path, reader: CalibrationData
     return out
 
 
+def quantise_int8_chunked(fp32: pathlib.Path, out: pathlib.Path,
+                          readers: list, calibrate_method,
+                          op_types: tuple[str, ...] = ("MatMul",),
+                          nodes_to_exclude: list[str] | None = None,
+                          calib_extra: dict | None = None) -> pathlib.Path:
+    """Static INT8 with a histogram calibrator, calibrated in chunks.
+
+    Entropy and Percentile build a histogram of each tensor, and ONNX Runtime
+    collects every intermediate output for the whole calibration set before
+    merging them.  For a 6-layer encoder at 512 rows and 128 tokens that is
+    tens of gigabytes, and the run dies inside the calibrator rather than
+    anywhere informative.  MinMax never shows this because it keeps a running
+    minimum and maximum instead.
+
+    `collect_data` folds each call into the collector and frees what it held,
+    so calling it once per chunk bounds the memory at one chunk while the
+    histogram still sees every row.  The merged ranges are written to a
+    calibration cache and the quantiser is then run against that, which is the
+    documented path for supplying ranges computed elsewhere.
+
+    The sample is therefore the same 512 rows the MinMax arm used. Only the
+    peak memory differs, which is what makes the arms comparable.
+
+    Chunking is exact for Entropy: four chunks and one pass produce a
+    byte-identical graph, checked in `tests/test_chunked_calibration.py`.  It
+    is **not** exact for Percentile, because the histogram's bin edges are
+    fixed by the first chunk and later values are placed into those bins
+    rather than widening them.  The perturbation is small, but a Percentile
+    arm measured this way is not the arm a single pass would have produced,
+    and should be reported as chunked.
+    """
+    from onnxruntime.quantization import (create_calibrator, save_tensors_data)
+    from onnxruntime.quantization.shape_inference import quant_pre_process
+
+    prepped = out.with_suffix(".prep.onnx")
+    quant_pre_process(str(fp32), str(prepped), skip_symbolic_shape=True)
+
+    augmented = out.with_suffix(".augmented.onnx")
+    calibrator = create_calibrator(
+        str(prepped), op_types_to_calibrate=list(op_types),
+        augmented_model_path=str(augmented),
+        calibrate_method=calibrate_method,
+        extra_options=dict(calib_extra or {}))
+    for reader in readers:
+        calibrator.collect_data(reader)
+    cache = out.with_suffix(".calib.json")
+    save_tensors_data(calibrator.compute_data(), str(cache))
+    del calibrator
+
+    quantize_static(str(prepped), str(out), None,
+                    calibration_cache_path=str(cache),
+                    activation_type=QuantType.QUInt8, weight_type=QuantType.QInt8,
+                    per_channel=True, op_types_to_quantize=list(op_types),
+                    nodes_to_exclude=list(nodes_to_exclude or []),
+                    calibrate_method=calibrate_method)
+    for tmp in (prepped, augmented, cache):
+        tmp.unlink(missing_ok=True)
+    return out
+
+
 def quantise_weight_only(fp32: pathlib.Path, out: pathlib.Path, *,
                          bits: int = 4, block_size: int = 128,
                          symmetric: bool = False) -> pathlib.Path:
