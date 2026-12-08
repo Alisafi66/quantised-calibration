@@ -113,3 +113,36 @@ def test_percentile_chunking_is_declared_approximate(tmp_path):
     assert _digest(one) != _digest(many), (
         "chunked percentile now matches a single pass; the caveat in "
         "quantise_int8_chunked and in the findings sheet can be removed")
+
+
+def test_percentile_setting_actually_changes_the_graph(tmp_path):
+    """Two percentiles must not produce the same arm.
+
+    create_calibrator reads snake_case keys, while CalibPercentile is the name
+    quantize_static translates. Passing the untranslated name through meant the
+    option was ignored and every percentile arm was the 99.999 default under a
+    different label, which looks exactly like a real result.
+    """
+    fp32 = _linear_graph(tmp_path / "fp32.onnx")
+    x = _sample()
+    graphs = {}
+    for pct in (90.0, 99.999):
+        out = tmp_path / f"p{pct}.onnx"
+        quantise_int8_chunked(
+            fp32, out, [_Reader(x[i:i + 48]) for i in range(0, len(x), 48)],
+            CalibrationMethod.Percentile,
+            calib_extra={"CalibPercentile": pct})
+        graphs[pct] = _digest(out)
+    assert graphs[90.0] != graphs[99.999], (
+        "two very different percentiles produced the same graph, so the "
+        "setting is being ignored and the arms are not distinct")
+
+
+def test_unknown_calibration_option_is_refused(tmp_path):
+    fp32 = _linear_graph(tmp_path / "fp32.onnx")
+    x = _sample()
+    with pytest.raises(ValueError, match="unknown calibration option"):
+        quantise_int8_chunked(
+            fp32, tmp_path / "bad.onnx", [_Reader(x)],
+            CalibrationMethod.Percentile,
+            calib_extra={"Percentile": 99.9})
