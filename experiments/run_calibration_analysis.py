@@ -36,11 +36,10 @@ SOURCE = {
     "int8_static": ("published", "int8"),
     "int8_entropy": ("calib", "int8_entropy"),
     "int8_pct_999": ("calib", "int8_pct_999"),
-    "int8_pct_9999": ("calib", "int8_pct_9999"),
     "int8_pct_99999": ("calib", "int8_pct_99999"),
 }
 LABEL = {"int8_static": "MinMax (published)", "int8_entropy": "Entropy",
-         "int8_pct_999": "Percentile 99.9", "int8_pct_9999": "Percentile 99.99",
+         "int8_pct_999": "Percentile 99.9",
          "int8_pct_99999": "Percentile 99.999"}
 
 
@@ -70,6 +69,11 @@ def arm_series(variant: str, arm: str, seeds: list[int]):
                 f"{variant} seed {seed}: the {which} file's labels do not "
                 f"match the published file's, so the two were written from "
                 f"different row orders and pairing them is meaningless.")
+        if key not in src.files:
+            raise KeyError(
+                f"{variant} seed {seed}: {key} is not in "
+                f"{src.zip.filename}. Build it before analysing, rather than "
+                f"reporting a set of arms that differs by seed.")
         c, _ = coverage_and_precision(*conf_corr(src[key], label), th)
         f, _ = coverage_and_precision(*conf_corr(base_test["fp32"], label), th)
         cov.append(100 * c)
@@ -92,6 +96,8 @@ def main(variant: str, seeds: list[int]) -> None:
             series[arm] = arm_series(variant, arm, seeds)
         except FileNotFoundError as exc:
             missing.append((arm, exc.filename or str(exc)))
+        except KeyError as exc:
+            missing.append((arm, str(exc.args[0])))
 
     t_crit = stats.t.ppf(0.975, len(seeds) - 1)
     print(f"{'=' * 86}\n{variant.upper().replace('_', '-')}   calibration "
