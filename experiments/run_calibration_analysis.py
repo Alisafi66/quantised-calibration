@@ -53,9 +53,15 @@ def conf_corr(prob: np.ndarray, label: np.ndarray):
 
 
 def arm_series(variant: str, arm: str, seeds: list[int]):
-    """Per-seed coverage and ECE for one arm under the carried threshold."""
+    """Per-seed coverage, delivered precision and ECE under the carried
+    threshold.
+
+    Delivered precision is reported beside coverage because coverage alone can
+    be raised by answering more inputs wrongly, which looks like a recovery and
+    is the opposite of one.
+    """
     which, key = SOURCE[arm]
-    cov, ece, dcov = [], [], []
+    cov, ece, dcov, prec, acc = [], [], [], [], []
     for seed in seeds:
         base_cal = load(variant, seed, "prob_calib", "published")
         base_test = load(variant, seed, "test", "published")
@@ -74,12 +80,16 @@ def arm_series(variant: str, arm: str, seeds: list[int]):
                 f"{variant} seed {seed}: {key} is not in "
                 f"{src.zip.filename}. Build it before analysing, rather than "
                 f"reporting a set of arms that differs by seed.")
-        c, _ = coverage_and_precision(*conf_corr(src[key], label), th)
+        conf, correct = conf_corr(src[key], label)
+        c, p = coverage_and_precision(conf, correct, th)
         f, _ = coverage_and_precision(*conf_corr(base_test["fp32"], label), th)
         cov.append(100 * c)
         dcov.append(100 * (c - f))
-        ece.append(expected_calibration_error(*conf_corr(src[key], label)))
-    return np.array(cov), np.array(dcov), np.array(ece)
+        prec.append(p)
+        acc.append(float(correct.mean()))
+        ece.append(expected_calibration_error(conf, correct))
+    return (np.array(cov), np.array(dcov), np.array(ece), np.array(prec),
+            np.array(acc))
 
 
 def paired(d: np.ndarray) -> dict:
@@ -114,37 +124,53 @@ def main(variant: str, seeds: list[int]) -> None:
         raise SystemExit("the published MinMax arm is absent; nothing to "
                          "compare against.")
 
-    print(f"{'arm':16} {'calibrator':20} {'coverage':>9} {'dC vs FP32':>11} "
-          f"{'t':>7} {'signs':>7} {'ECE':>8}")
+    print(f"{'arm':16} {'calibrator':20} {'acc':>7} {'coverage':>9} "
+          f"{'dC':>8} {'delivered':>10} {'ECE':>8}")
     rows = []
-    for arm, (cov, dcov, ece) in series.items():
+    for arm, (cov, dcov, ece, prec, acc) in series.items():
         st = paired(dcov)
-        print(f"{arm:16} {LABEL[arm]:20} {cov.mean():8.2f}% "
-              f"{st['mean']:+11.2f} {st['t']:7.2f} {st['same_sign']:>7} "
-              f"{ece.mean():8.4f}")
+        kept = prec.mean() >= TARGET - 0.005
+        print(f"{arm:16} {LABEL[arm]:20} {acc.mean():7.4f} {cov.mean():8.2f}% "
+              f"{st['mean']:+8.2f} {prec.mean():10.4f} {ece.mean():8.4f}"
+              f"{'' if kept else '   PROMISE BROKEN'}")
         rows.append({"arm": arm, "calibrator": LABEL[arm],
+                     "accuracy": float(acc.mean()),
                      "coverage": float(cov.mean()),
+                     "delivered_precision": float(prec.mean()),
+                     "keeps_promise": bool(kept),
                      "delta_vs_fp32": st, "ece": float(ece.mean())})
 
     base = series["int8_static"][1]
+    promise = {a: v[3].mean() >= TARGET - 0.005 for a, v in series.items()}
     print(f"\n{'contrast against MinMax':40} {'recovered':>11} {'t':>7} "
           f"{'signs':>7}")
     contrasts = []
-    for arm, (_, dcov, _) in series.items():
+    for arm, (_, dcov, _, _, _) in series.items():
         if arm == "int8_static":
             continue
         st = paired(dcov - base)
-        verdict = ("recovers" if st["mean"] > 0 and abs(st["t"]) > t_crit
-                   else "worse" if st["mean"] < 0 and abs(st["t"]) > t_crit
-                   else "no detectable difference")
+        if st["mean"] > 0 and abs(st["t"]) > t_crit and not promise[arm]:
+            # Coverage bought by answering more inputs wrongly is not a
+            # recovery. The threshold encodes a promise, and an arm that
+            # misses it has changed what is being measured.
+            verdict = "coverage up but promise broken"
+        elif st["mean"] > 0 and abs(st["t"]) > t_crit:
+            verdict = "recovers"
+        elif st["mean"] < 0 and abs(st["t"]) > t_crit:
+            verdict = "worse"
+        else:
+            verdict = "no detectable difference"
         print(f"{LABEL[arm] + ' against MinMax':40} {st['mean']:+11.2f} "
               f"{st['t']:7.2f} {st['same_sign']:>7}   {verdict}")
         contrasts.append({"arm": arm, "against": "int8_static",
                           "recovered_pp": st, "verdict": verdict})
 
-    print(f"\nThe published MinMax arm loses {base.mean():+.2f} points. A "
-          f"calibrator that recovers\nmost of that narrows the finding to "
-          f"MinMax; one that does not widens it to the\nwhole static family.")
+    print(f"\nThe published MinMax arm loses {base.mean():+.2f} points while "
+          f"still delivering its\npromised precision. An arm whose coverage "
+          f"rises but whose delivered precision\nfalls below "
+          f"{TARGET:.0%} has not recovered anything: it answers more inputs "
+          f"and gets\nmore of them wrong, which is the failure the threshold "
+          f"exists to prevent.")
 
     RAW.mkdir(parents=True, exist_ok=True)
     out = RAW / f"calibration_methods_{variant}.json"

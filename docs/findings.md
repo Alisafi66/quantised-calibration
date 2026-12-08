@@ -27,6 +27,7 @@ row because the effect size depends on it.
 | **F10** | Both remedies cost less than the measurement can resolve | +0.08 and +0.36 ms on 129.8 | SM-T733 |
 | **F11** | The dose-response belongs to the architecture, not the data | -6.04 pp/decade against +0.02 | five ratios |
 | **F12** | The simulation it replaced was faithful, not wrong | coverage agrees to 0.03 pp | two splits |
+| **F13** | No calibrator rescues it, and the one that looks like it breaks the promise | Entropy -8.17, Percentile delivers 0.9023 | long-tailed |
 
 ---
 
@@ -374,6 +375,57 @@ hidden a real difference.
 
 ---
 
+## F13. The loss is not an artefact of the calibrator, and coverage alone would have said it was
+
+`MECHANISM` `STATIC CALIBRATION` `REMEDY TESTED` `95% TARGET` `5 SEEDS`
+
+Every arm behind F2 used MinMax, which takes the literal largest value in the
+sample, so one extreme activation sets the step size for its tensor. F9
+measured those extremes at up to 929 times the tensor's median. The obvious
+objection is that MinMax is the crudest calibrator available and a better one
+would not break. ONNX Runtime ships two that exist for this: Entropy, which
+picks the range preserving the distribution, and Percentile, which clips a
+fixed fraction of the tail.
+
+Same FP32 graphs, same 512-row sample, same MatMul-only coverage, same
+threshold carried from full precision.
+
+| Arm | Accuracy | Coverage | dC | Delivered precision | ECE |
+|---|---:|---:|---:|---:|---:|
+| FP32 | 0.8663 | 67.36% | - | 0.9479 | 0.0485 |
+| MinMax | 0.8436 | 59.24% | -8.12 | 0.9472 | 0.0457 |
+| Entropy | 0.8428 | 59.19% | **-8.17** | 0.9460 | 0.0463 |
+| Percentile 99.9 | 0.8228 | 66.38% | -0.98 | **0.9023** | 0.0907 |
+| Percentile 99.999 | 0.8481 | 63.82% | -3.54 | **0.9416** | 0.0537 |
+
+**Entropy changes nothing.** It loses 8.17 points against MinMax's 8.12, a
+difference of 0.05 points with t = -0.19 across five seeds. A calibrator
+designed to preserve the distribution preserves the failure exactly.
+
+**Percentile appears to rescue it and does not.** Clipping at 99.9 returns
+7.14 points of coverage, t = 4.83, 5 of 5 seeds, which read on its own looks
+like the remedy the study was missing. It is not. Delivered precision falls to
+0.9023 against a 95 per cent promise. The arm answers more inputs and gets
+more of them wrong, which is the exact failure the threshold exists to
+prevent. Accuracy also falls furthest of any arm, to 0.8228, and calibration
+error doubles.
+
+Two conclusions follow, and the second was not sought.
+
+The finding of F2 widens. It is not that MinMax is fragile; it is that no
+static calibrator in this runtime preserves the ordering, whether it takes the
+maximum, the distribution-preserving range, or a clipped tail. Dynamic scales
+remain the only configuration that recovers the coverage while keeping the
+promise.
+
+And coverage must never be read alone. Reported without delivered precision,
+Percentile 99.9 would have entered this dissertation as a remedy that recovers
+88 per cent of the loss. The analysis script now prints delivered precision
+beside coverage and marks any arm that misses the target, because the mistake
+was available and nearly made.
+
+---
+
 ## Scope
 
 One corpus (AG News, pinned 23 October 2026), one architecture (DistilBERT),
@@ -393,6 +445,7 @@ Generalisation across corpora and architectures is untested.
 | F10 | `device/run_benchmark.sh` | `results/device/latency_sm-t733.json` |
 | F11 | `run_linear_onnx.py` over five variants, then `run_linear_analysis.py` | `results/figures/10_dose_response_by_family.pdf` |
 | F12 | `experiments/run_simulation_check.py` | `results/raw/simulation_check.json` |
+| F13 | `run_calibration_methods.py` then `run_calibration_analysis.py` | `results/raw/calibration_methods_long_tailed.json` |
 
 Both read committed probability matrices in `results/probs/` and need no GPU.
 The matrices are produced by `experiments/train_transformer.py` and
