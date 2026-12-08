@@ -153,6 +153,33 @@ def quantise_int8_chunked(fp32: pathlib.Path, out: pathlib.Path,
     from onnxruntime.quantization import (create_calibrator, save_tensors_data)
     from onnxruntime.quantization.shape_inference import quant_pre_process
 
+    # `quantize_static` translates its documented CalibX names into the keys
+    # the calibrator reads. Calling create_calibrator directly skips that step,
+    # so an untranslated CalibPercentile is silently ignored and the default
+    # 99.999 applies. That produced three identical percentile arms before it
+    # was caught, each reported under a different name.
+    CALIB_KEYS = {
+        "CalibPercentile": "percentile",
+        "CalibTensorRangeSymmetric": "symmetric",
+        "CalibMovingAverage": "moving_average",
+        "CalibMovingAverageConstant": "averaging_constant",
+        "CalibMaxIntermediateOutputs": "max_intermediate_outputs",
+        "CalibNumBins": "num_bins",
+        "CalibNumQuantizedBins": "num_quantized_bins",
+    }
+    extra = {}
+    for key, value in (calib_extra or {}).items():
+        if key in CALIB_KEYS:
+            extra[CALIB_KEYS[key]] = value
+        elif key in CALIB_KEYS.values():
+            extra[key] = value
+        else:
+            raise ValueError(
+                f"unknown calibration option {key!r}. The calibrator ignores "
+                f"what it does not recognise, so an arm built with it would "
+                f"silently be the default configuration under another name. "
+                f"Known: {sorted(CALIB_KEYS)}")
+
     prepped = out.with_suffix(".prep.onnx")
     quant_pre_process(str(fp32), str(prepped), skip_symbolic_shape=True)
 
@@ -161,7 +188,7 @@ def quantise_int8_chunked(fp32: pathlib.Path, out: pathlib.Path,
         str(prepped), op_types_to_calibrate=list(op_types),
         augmented_model_path=str(augmented),
         calibrate_method=calibrate_method,
-        extra_options=dict(calib_extra or {}))
+        extra_options=extra)
     for reader in readers:
         calibrator.collect_data(reader)
     cache = out.with_suffix(".calib.json")
