@@ -1,0 +1,104 @@
+{
+  "variant": "long_tailed",
+  "seeds": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "arms": {
+    "int8_entropy": {
+      "method": "Entropy",
+      "calib_extra": null
+    },
+    "int8_pct_999": {
+      "method": "Percentile 99.9",
+      "calib_extra": {
+        "CalibPercentile": 99.9
+      }
+    },
+    "int8_pct_99999": {
+      "method": "Percentile 99.999",
+      "calib_extra": {
+        "CalibPercentile": 99.999
+      }
+    }
+  },
+  "baseline": "int8_static (MinMax), from the published probabilities",
+  "calibration_chunk_rows": 32,
+  "note": "Entropy is unaffected by chunking; Percentile bins are set by the first chunk, so its arms are chunked percentile.",
+  "runs": [
+    {
+      "variant": "long_tailed",
+      "seed": 1,
+      "arms": [
+        "int8_entropy",
+        "int8_pct_999",
+        "int8_pct_99999"
+      ],
+      "sizes_mb": {
+        "int8_entropy": 133.08,
+        "int8_pct_999": 133.08,
+        "int8_pct_99999": 133.08
+      },
+      "probs": {
+        "test": "results\\probs\\calib\\long_tailed_seed1_test.npz",
+        "prob_calib": "results\\probs\\calib\\long_tailed_seed1_prob_calib.npz"
+      }
+    },
+    {
+      "variant": "long_tailed",
+      "seed": 2,
+      "arms": [
+        "int8_entropy",
+        "int8_pct_999",
+        "int8_pct_99999"
+      ],
+      "sizes_mb": {
+        "int8_entropy": 133.08,
+        "int8_pct_999": 133.08,
+        "int8_pct_99999": 133.08
+      },
+      "probs": {
+        "test": "results\\probs\\calib\\long_tailed_seed2_test.npz",
+        "prob_calib": "results\\probs\\calib\\long_tailed_seed2_prob_calib.npz"
+      }
+    },
+    {
+      "variant": "long_tailed",
+      "seed": 3,
+      "arms": [
+        "int8_entropy",
+        "int8_pct_999",
+        "int8_pct_99999"
+      ],
+      "sizes_mb": {
+        "int8_entropy": 133.08,
+        "int8_pct_999": 133.08,
+        "int8_pct_99999": 133.08
+      },
+      "probs": {
+        "test": "results\\probs\\calib\\long_tailed_seed3_test.npz",
+        "prob_calib": "results\\probs\\calib\\long_tailed_seed3_prob_calib.npz"
+      }
+    },
+    {
+      "variant": "long_tailed",
+      "seed": 4,
+      "arms": [
+        "int8_entropy",
+        "int8_pct_999",
+        "int8_pct_99999"
+      ],
+      "sizes_mb": {
+        "int8_entropy": 133.08,
+        "int8_pct_999": 133.08,
+        "int8_pct_99999": 133.08
+      },
+      "probs": {
+        "test": "results\\probs\\calib\\long_tailed_seed4_test.npz",
+        "prob_calib": "results\\probs\\calib\\long_tailed_seed4_prob_calib.npz"
+      }
+    }
+  ]
+}
