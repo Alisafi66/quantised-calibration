@@ -125,10 +125,8 @@ arithmetic would report a plausible cost for an operation nobody performs.
 
 ## iOS
 
-The same ONNX graphs run under onnxruntime-objc on iOS, but the harness here
-is Android only: it depends on `adb` for deployment and on
-`dumpsys battery` for the temperature either side of the run. An iPhone
-measurement needs a small Xcode project embedding the three graphs, the same
-interleaved loop, and a thermal reading from `ProcessInfo.thermalState`, which
-is coarser than the battery temperature used here and should be reported as
-such.
+The same graphs run on an iPhone through a small Xcode project that compiles
+`bench.cpp` and `decide.h` unchanged. See `device/ios/README.md` for the build,
+for how the three graphs reach the device, and for the two readings that differ
+from Android: thermal state in place of battery temperature, and `task_info` in
+place of `/proc/self/status`.

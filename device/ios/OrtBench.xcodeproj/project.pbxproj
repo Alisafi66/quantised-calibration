@@ -1,0 +1,372 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		237422E5E5F57453D7D7527B /* OrtBenchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE0EAFDD083EFD6D263474D4 /* OrtBenchApp.swift */; };
+		2BA28C1AB8AEFE6F1C0F0476 /* onnxruntime.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = F703A2D65801FCDF342DD505 /* onnxruntime.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		9CAA4EE2283E86C2789AC478 /* bench.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A61C0DBB858499DF393000F1 /* bench.cpp */; };
+		B77099DBE96F60DBAF340F75 /* BenchBridge.mm in Sources */ = {isa = PBXBuildFile; fileRef = F7CA321868A1FF7CA59AC1E4 /* BenchBridge.mm */; };
+		F050613FED9BC6DD310E0A20 /* onnxruntime.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = F703A2D65801FCDF342DD505 /* onnxruntime.xcframework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		A674929DFB50009912B3F489 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				2BA28C1AB8AEFE6F1C0F0476 /* onnxruntime.xcframework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		00C4C1EFD9F27D79C1F00C4D /* OrtBench.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = OrtBench.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		06243BF5922FB328467D79A8 /* BenchBridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BenchBridge.h; sourceTree = "<group>"; };
+		0A6DC1CA0FD15B85778D8B2D /* decide.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = decide.h; path = ../decide.h; sourceTree = "<group>"; };
+		A61C0DBB858499DF393000F1 /* bench.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = bench.cpp; path = ../bench.cpp; sourceTree = "<group>"; };
+		A9FA651C45C4090B8FF6904D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		CDAD4BE9F11B4104A1151451 /* OrtBench-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "OrtBench-Bridging-Header.h"; sourceTree = "<group>"; };
+		DE0EAFDD083EFD6D263474D4 /* OrtBenchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrtBenchApp.swift; sourceTree = "<group>"; };
+		F703A2D65801FCDF342DD505 /* onnxruntime.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = onnxruntime.xcframework; path = ort/onnxruntime.xcframework; sourceTree = "<group>"; };
+		F7CA321868A1FF7CA59AC1E4 /* BenchBridge.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = BenchBridge.mm; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		1E17EC9103BFB8B5BA88DB76 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F050613FED9BC6DD310E0A20 /* onnxruntime.xcframework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		25973B7C228395552E119CCC /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				F703A2D65801FCDF342DD505 /* onnxruntime.xcframework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		858F462893ED6CB52331BCD1 /* OrtBench */ = {
+			isa = PBXGroup;
+			children = (
+				06243BF5922FB328467D79A8 /* BenchBridge.h */,
+				F7CA321868A1FF7CA59AC1E4 /* BenchBridge.mm */,
+				A9FA651C45C4090B8FF6904D /* Info.plist */,
+				CDAD4BE9F11B4104A1151451 /* OrtBench-Bridging-Header.h */,
+				DE0EAFDD083EFD6D263474D4 /* OrtBenchApp.swift */,
+			);
+			path = OrtBench;
+			sourceTree = "<group>";
+		};
+		A6B0ECDAFAE05B5C3718D371 /* shared */ = {
+			isa = PBXGroup;
+			children = (
+				A61C0DBB858499DF393000F1 /* bench.cpp */,
+				0A6DC1CA0FD15B85778D8B2D /* decide.h */,
+			);
+			name = shared;
+			sourceTree = "<group>";
+		};
+		B0BF8AA7706AFBAAEC89A577 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				00C4C1EFD9F27D79C1F00C4D /* OrtBench.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		C4D7391CE17BAEFEBCF231EF = {
+			isa = PBXGroup;
+			children = (
+				858F462893ED6CB52331BCD1 /* OrtBench */,
+				A6B0ECDAFAE05B5C3718D371 /* shared */,
+				25973B7C228395552E119CCC /* Frameworks */,
+				B0BF8AA7706AFBAAEC89A577 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		AE04A46E2C601EA2C4F0FFB6 /* OrtBench */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A328F2DF4B389BE7E5138524 /* Build configuration list for PBXNativeTarget "OrtBench" */;
+			buildPhases = (
+				63034D28744CCB7B2354688A /* Sources */,
+				1E17EC9103BFB8B5BA88DB76 /* Frameworks */,
+				A674929DFB50009912B3F489 /* Embed Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = OrtBench;
+			packageProductDependencies = (
+			);
+			productName = OrtBench;
+			productReference = 00C4C1EFD9F27D79C1F00C4D /* OrtBench.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		55EF099C545AA75844C79746 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					AE04A46E2C601EA2C4F0FFB6 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 946A57D77EAC18385C9504D5 /* Build configuration list for PBXProject "OrtBench" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = C4D7391CE17BAEFEBCF231EF;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = B0BF8AA7706AFBAAEC89A577 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				AE04A46E2C601EA2C4F0FFB6 /* OrtBench */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		63034D28744CCB7B2354688A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B77099DBE96F60DBAF340F75 /* BenchBridge.mm in Sources */,
+				237422E5E5F57453D7D7527B /* OrtBenchApp.swift in Sources */,
+				9CAA4EE2283E86C2789AC478 /* bench.cpp in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		7F034384992266D7CD67B900 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		93A5CB741E09AF649B3D3D5C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
+				CLANG_CXX_LIBRARY = "libc++";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\"ort\"",
+				);
+				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited) BENCH_NO_MAIN=1";
+				GENERATE_INFOPLIST_FILE = NO;
+				HEADER_SEARCH_PATHS = "$(inherited) $(SRCROOT)/..";
+				"HEADER_SEARCH_PATHS[sdk=iphoneos*]" = "$(inherited) $(SRCROOT)/.. $(SRCROOT)/ort/onnxruntime.xcframework/ios-arm64/onnxruntime.framework/Headers";
+				"HEADER_SEARCH_PATHS[sdk=iphonesimulator*]" = "$(inherited) $(SRCROOT)/.. $(SRCROOT)/ort/onnxruntime.xcframework/ios-arm64_x86_64-simulator/onnxruntime.framework/Headers";
+				INFOPLIST_FILE = OrtBench/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.alisafi.ortbench;
+				SDKROOT = iphoneos;
+				SWIFT_OBJC_BRIDGING_HEADER = "OrtBench/OrtBench-Bridging-Header.h";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		A0251263D62A0C248697BB35 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		AB7942D73010D0B80E8F86B8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
+				CLANG_CXX_LIBRARY = "libc++";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\"ort\"",
+				);
+				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited) BENCH_NO_MAIN=1";
+				GENERATE_INFOPLIST_FILE = NO;
+				HEADER_SEARCH_PATHS = "$(inherited) $(SRCROOT)/..";
+				"HEADER_SEARCH_PATHS[sdk=iphoneos*]" = "$(inherited) $(SRCROOT)/.. $(SRCROOT)/ort/onnxruntime.xcframework/ios-arm64/onnxruntime.framework/Headers";
+				"HEADER_SEARCH_PATHS[sdk=iphonesimulator*]" = "$(inherited) $(SRCROOT)/.. $(SRCROOT)/ort/onnxruntime.xcframework/ios-arm64_x86_64-simulator/onnxruntime.framework/Headers";
+				INFOPLIST_FILE = OrtBench/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.alisafi.ortbench;
+				SDKROOT = iphoneos;
+				SWIFT_OBJC_BRIDGING_HEADER = "OrtBench/OrtBench-Bridging-Header.h";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		946A57D77EAC18385C9504D5 /* Build configuration list for PBXProject "OrtBench" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A0251263D62A0C248697BB35 /* Debug */,
+				7F034384992266D7CD67B900 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A328F2DF4B389BE7E5138524 /* Build configuration list for PBXNativeTarget "OrtBench" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AB7942D73010D0B80E8F86B8 /* Debug */,
+				93A5CB741E09AF649B3D3D5C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 55EF099C545AA75844C79746 /* Project object */;
+}

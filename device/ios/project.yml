@@ -1,0 +1,43 @@
+name: OrtBench
+options:
+  bundleIdPrefix: com.alisafi
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+
+targets:
+  OrtBench:
+    type: application
+    platform: iOS
+    sources:
+      - path: OrtBench
+      - path: ../bench.cpp
+        group: shared
+      - path: ../decide.h
+        group: shared
+    dependencies:
+      - framework: ort/onnxruntime.xcframework
+        embed: true
+        codeSign: true
+    info:
+      path: OrtBench/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.alisafi.ortbench
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: OrtBench/Info.plist
+        SWIFT_OBJC_BRIDGING_HEADER: OrtBench/OrtBench-Bridging-Header.h
+        CLANG_CXX_LANGUAGE_STANDARD: c++17
+        CLANG_CXX_LIBRARY: libc++
+        # bench.cpp keeps its own main for the Android command line; the app
+        # supplies the entry point, so only bench_main is wanted here.
+        GCC_PREPROCESSOR_DEFINITIONS: $(inherited) BENCH_NO_MAIN=1
+        # bench.cpp includes "onnxruntime_cxx_api.h" exactly as the Android
+        # build does, so the header path is supplied here rather than by a
+        # platform branch in the shared source. The xcframework keeps one slice
+        # per platform, hence the two conditions.
+        HEADER_SEARCH_PATHS: $(inherited) $(SRCROOT)/..
+        HEADER_SEARCH_PATHS[sdk=iphoneos*]: $(inherited) $(SRCROOT)/.. $(SRCROOT)/ort/onnxruntime.xcframework/ios-arm64/onnxruntime.framework/Headers
+        HEADER_SEARCH_PATHS[sdk=iphonesimulator*]: $(inherited) $(SRCROOT)/.. $(SRCROOT)/ort/onnxruntime.xcframework/ios-arm64_x86_64-simulator/onnxruntime.framework/Headers
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic

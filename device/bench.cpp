@@ -39,6 +39,15 @@
 #include "onnxruntime_cxx_api.h"
 #include "decide.h"
 
+#if defined(__APPLE__)
+#include <mach/mach.h>
+#endif
+
+// Defined here and called from `main` below, so that a host without a command
+// line, an iOS app, can run the same benchmark by linking this file and
+// calling it directly.
+extern "C" int bench_main(int argc, char** argv);
+
 namespace {
 
 using qcal::decide;
@@ -48,6 +57,16 @@ using qcal::remedy_name;
 constexpr int64_t kSeqLen = 128;
 
 long peak_rss_kb() {
+#if defined(__APPLE__)
+  // Darwin has no /proc. `resident_size_max` is the same high-water mark that
+  // VmHWM reports, so the two platforms report the same quantity.
+  mach_task_basic_info info{};
+  mach_msg_type_number_t count = MACH_TASK_BASIC_INFO_COUNT;
+  if (task_info(mach_task_self(), MACH_TASK_BASIC_INFO,
+                reinterpret_cast<task_info_t>(&info), &count) != KERN_SUCCESS)
+    return -1;
+  return static_cast<long>(info.resident_size_max / 1024);
+#else
   std::ifstream status("/proc/self/status");
   std::string key;
   long value = -1;
@@ -56,6 +75,7 @@ long peak_rss_kb() {
     status.ignore(1 << 16, '\n');
   }
   return value;
+#endif
 }
 
 double percentile(std::vector<double> v, double p) {
@@ -80,7 +100,7 @@ struct Condition {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+int bench_main(int argc, char** argv) {
   int iters = 200, warmup = 20, rounds = 5, batch = 1, threads = 1;
   double temperature = 1.37, qhat = 0.90;
   std::vector<Condition> conditions;
@@ -183,3 +203,7 @@ int main(int argc, char** argv) {
   printf("  }\n}\n");
   return 0;
 }
+
+#ifndef BENCH_NO_MAIN
+int main(int argc, char** argv) { return bench_main(argc, argv); }
+#endif
