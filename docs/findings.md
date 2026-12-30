@@ -256,9 +256,13 @@ The same operand, `val_321`, is worst in all five runs, but its ratio moves
 between 2166 and 5513. Where the outliers sit is a property of the
 architecture; how large they grow is a property of the run. Only the first of
 those is safe to generalise, which is why the median ratio rather than the
-worst is the quantity this finding rests on. The worst tensor is the behaviour
-Dettmers et al. (2022) report for transformer encoders and the reason the
-attention matmuls were excluded from the published INT8 arm.
+worst is the quantity this finding rests on.
+
+`val_321` is the post-softmax attention probability tensor, and F16 shows that
+excluding the node it feeds recovers only 2.4 per cent of the coverage loss.
+A wide ratio marks a tensor whose small values will be crushed; it does not
+say those values were carrying anything. The tensors that cost coverage are
+identified in F16, and they are not the ones at the top of this ranking.
 
 **Provenance.** Measured on `models/balanced_seed{0..4}/fp32.onnx`, each of
 which reproduced its committed probability column exactly before any range was
@@ -437,6 +441,86 @@ on both platforms tested, which is small beside the 3.3x and
 2.7x that INT8 buys over FP32 in the first place. The remedy for the
 coverage loss does not have to be argued against a latency budget.
 
+## F16. Two tensors out of forty-eight carry most of the loss, and they are not the ones the ranking puts first
+
+`RQ2` `MECHANISM` `PER-TENSOR ATTRIBUTION` `LONG-TAILED` `FIVE SEEDS` `GRAPH VERIFIED`
+
+F2 attributes the coverage loss to the fixed activation scale rather than to
+eight-bit arithmetic. That says where the loss comes from but not where it
+lives. This finding excludes the worst k MatMul nodes from static
+quantisation, ranked by the max over median ratio of their activation
+operands, and measures what each exclusion returns. Coverage is read at a
+95% precision target under the threshold fitted at FP32 and carried
+unchanged, five seeds, long-tailed.
+
+| Nodes excluded | Coverage | vs FP32 | sem | t(4) | Loss recovered | Differs from FP32 |
+|---:|---:|---:|---:|---:|---:|:--|
+| FP32 | 67.36 | - | - | - | - | - |
+| 0 | 59.24 | -8.12 | 0.97 | -8.34 |  | yes |
+| 1 | 59.43 | -7.93 | 0.98 | -8.09 | 2.4% | yes |
+| 2 | 65.04 | -2.32 | 0.80 | -2.89 | 71.5% | yes |
+| 4 | 65.51 | -1.85 | 0.66 | -2.80 | 77.3% | yes |
+| 8 | 67.10 | -0.26 | 0.08 | -3.05 | 96.8% | yes |
+| 16 | 67.39 | +0.03 | 0.06 | +0.53 | 100.4% | **no** |
+| 32 | 67.41 | +0.05 | 0.03 | +1.71 | 100.6% | **no** |
+
+Differences are paired within seed, as everywhere else in this sheet.
+FP32 coverage itself runs from 57.1 to 78.0 across the five
+seeds, so an unpaired spread would be four times the paired one and would
+hide every effect below. Critical value 2.776 at four degrees of freedom.
+
+**The loss is concentrated, not diffuse.** Two nodes of forty-eight return
+71.5 per cent of an 8.12 point loss, and eight return
+96.8 per cent. Static calibration does not damage the network evenly;
+it damages a handful of places.
+
+**The ranking finds the wrong node first.** Excluding the single worst-ranked
+node returns 2.4 per cent. Adding the second returns 71.5. Almost all of
+that step comes from the second node, so the metric that orders the nodes does
+not predict which of them costs coverage.
+
+| Rank | Node | Fed by | In all five seeds |
+|---|---|---|---|
+| 1 | `node_scaled_dot_product_attention_3` | `val_321`, post-softmax attention | yes |
+| 2 | `node_MatMul_392` | `gelu_4`, the layer 5 feed-forward GELU | 4 of 5 |
+| 3 | `node_MatMul_191` | `gelu_1`, the layer 2 feed-forward GELU | 4 of 5 |
+
+**Why the top-ranked node is harmless.** Its operand is the output of a
+softmax, so every value lies in [0, 1] and most lie near zero. A fixed scale
+crushes the small ones, but attention weights near zero contribute nothing to
+the output whether they are represented or not. This is the same reason the
+TF-IDF features in F9 tolerate a fixed scale: there the harmless structure is
+sparsity, here it is boundedness, and in both cases a wide ratio costs nothing
+because the values it crushes were not carrying anything.
+
+The nodes that do cost coverage take GELU outputs, which are unbounded and
+whose small values are ordinary activations rather than discarded attention
+weight. Six MatMuls in this graph are fed by a GELU, one per transformer
+layer, and two of them are second and third in the ranking.
+
+**This refines the mechanism rather than replacing it.** F9 measures how much
+dynamic range a fixed scale must cover. F16 shows that range alone does not
+decide the cost: what decides it is whether the values the scale crushes were
+carrying signal. A tensor can have the widest ratio in the graph and be free
+to quantise.
+
+**It agrees with the decomposition from the other direction.** F2 excludes all
+twelve attention matmuls at once and recovers 2.8 per cent of the loss. This
+sweep excludes the single worst attention node and recovers 2.4 per cent. Two
+different methods, one node against twelve, agreeing that attention is not
+where the loss lives.
+
+**Where recovery is actually complete.** Not at eight nodes. The residue
+there is -0.26 points, small but consistent enough across seeds to clear the
+critical value at t = -3.05. At sixteen it is +0.03 with t = 0.53, which does
+not, and the same holds at thirty-two. The honest statement is that eight
+nodes return almost all of the loss and sixteen return all of it that this
+design can detect. The positive signs at sixteen and thirty-two are not
+quantisation improving on full precision; they are zero.
+
+Excluding all forty-eight is not measured. It leaves no quantised operator, so
+the graph is FP32 under another name and `assert_quantised` refuses it.
+
 ## F11. The dose-response is a property of the architecture, not of the imbalance
 
 `MECHANISM` `DOSE RESPONSE` `MODEL CAPACITY` `FIVE RATIOS` `95% TARGET`
@@ -582,6 +666,7 @@ Generalisation across corpora and architectures is untested.
 | F10 | `device/run_benchmark.sh` | `results/device/latency_sm-t733.json` |
 | F14 | `device/ios/run_on_device.sh` | `results/device/latency_iphone17_2.json` |
 | F15 | `device/run_benchmark.sh` and `device/ios/run_on_device.sh` | `results/device/latency_*_dynamic.json` |
+| F16 | `experiments/run_tensor_attribution.py` | `results/raw/tensor_attribution_long_tailed.json` |
 | F11 | `run_linear_onnx.py` over five variants, then `run_linear_analysis.py` | `results/figures/10_dose_response_by_family.pdf` |
 | F12 | `experiments/run_simulation_check.py` | `results/raw/simulation_check.json` |
 | F13 | `run_calibration_methods.py` then `run_calibration_analysis.py` | `results/raw/calibration_methods_long_tailed.json` |
