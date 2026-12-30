@@ -300,6 +300,62 @@ chip should be confirmed before either is quoted.
 
 ---
 
+## F14. The device result is a property of the method, not of one handset
+
+`RQ3(C)` `DEVICE` `PORTABILITY` `INTERLEAVED` `IPHONE17,2`
+
+Section 7.2 of the third supervision meeting left the portability scope open.
+It is answered here by running the identical benchmark on a second platform:
+the same `bench.cpp`, the same ONNX Runtime 1.20.0, the same graphs, the same
+five interleaved rounds of 200 iterations. Only the hardware and the operating
+system change.
+
+Apple A18 Pro, iPhone 16 Pro Max, iOS 27.2.1, batch 1, one thread, mains
+power, low power mode off. Thermal state nominal before and fair after.
+
+| Condition | iPhone p50 | iPhone p95 | Tab S7 FE p50 | Ratio |
+|---|---:|---:|---:|---:|
+| FP32 | 133.44 ms | 141.05 ms | 348.21 ms | 2.61x |
+| INT8 | 40.54 ms | 43.64 ms | 129.82 ms | 3.20x |
+| INT4 | 140.28 ms | 151.69 ms | 352.87 ms | 2.52x |
+
+The iPhone is between 2.5 and 3.2 times faster in absolute terms, which is
+uninteresting. What matters is that every conclusion the dissertation draws
+from the Android run survives unchanged:
+
+**INT8 is the only width that buys latency.** 3.29x against FP32 on the
+iPhone, 2.68x on the tablet. The direction and the rough magnitude hold.
+
+**INT4 buys nothing.** 0.95x against FP32 on the iPhone, 0.99x on the tablet.
+Both are at or below parity. The explanation given in Section 5.6 is that the
+backend dequantises four-bit weights to float for the matrix multiply, so the
+arithmetic is unchanged and only the memory traffic falls; that explanation is
+backend behaviour rather than device behaviour, and it reproduces.
+
+**Neither remedy costs anything the protocol can detect.**
+
+| Condition | p50 | Against INT8 | Added | As a share of the INT8 p95-p50 spread |
+|---|---:|---:|---:|---:|
+| INT8 | 40.539 ms | 1.0000 | - | - |
+| INT8 + temperature scaling | 40.842 ms | 1.0075 | **+0.303 ms** | 0.10 |
+| INT8 + split conformal | 40.667 ms | 1.0032 | **+0.128 ms** | 0.04 |
+
+On a device three times faster, where a fixed cost would take three times the
+share of the budget, both remedies still sit well inside the baseline's own
+run-to-run spread of 3.099 ms. F10's claim was that the cost is below
+what the protocol can resolve. On different silicon, it still is.
+
+**Two readings differ and are not comparable with the Android file.** iOS
+exposes no battery temperature, so `ProcessInfo.thermalState` is recorded
+instead, at four coarse levels rather than degrees. Peak memory comes from
+`task_info` rather than `/proc/self/status`; both report the high-water mark
+of resident set size, and the 1385 MB here is again five
+sessions held open at once for interleaving, not per-model memory.
+
+What controls thermal confounding is the interleaving, which is identical on
+both platforms. The coarser thermal reading is a limitation of the record, not
+of the design.
+
 ## F11. The dose-response is a property of the architecture, not of the imbalance
 
 `MECHANISM` `DOSE RESPONSE` `MODEL CAPACITY` `FIVE RATIOS` `95% TARGET`
@@ -443,6 +499,7 @@ Generalisation across corpora and architectures is untested.
 | F9 | `experiments/run_activation_ranges.py` | `results/raw/activation_ranges.json` |
 | F8, F9 figure | `scripts/make_figures.py` | `results/figures/09_model_family.pdf` |
 | F10 | `device/run_benchmark.sh` | `results/device/latency_sm-t733.json` |
+| F14 | `device/ios/run_on_device.sh` | `results/device/latency_iphone17_2.json` |
 | F11 | `run_linear_onnx.py` over five variants, then `run_linear_analysis.py` | `results/figures/10_dose_response_by_family.pdf` |
 | F12 | `experiments/run_simulation_check.py` | `results/raw/simulation_check.json` |
 | F13 | `run_calibration_methods.py` then `run_calibration_analysis.py` | `results/raw/calibration_methods_long_tailed.json` |
