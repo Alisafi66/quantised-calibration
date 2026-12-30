@@ -95,5 +95,976 @@
       ]
     }
   ],
-  "ranking": {}
+  "ranking": {
+    "0": [
+      {
+        "node": "node_scaled_dot_product_attention_3",
+        "ratio": 1921.4232610710512
+      },
+      {
+        "node": "node_MatMul_392",
+        "ratio": 946.4123969729084
+      },
+      {
+        "node": "node_MatMul_191",
+        "ratio": 767.0040251843847
+      },
+      {
+        "node": "node_scaled_dot_product_attention_2",
+        "ratio": 711.8074549881829
+      },
+      {
+        "node": "node_MatMul_124",
+        "ratio": 501.1052561429454
+      },
+      {
+        "node": "node_scaled_dot_product_attention_4",
+        "ratio": 462.8995990347148
+      },
+      {
+        "node": "node_MatMul_258",
+        "ratio": 376.8979844387255
+      },
+      {
+        "node": "node_MatMul_249",
+        "ratio": 241.05024820760153
+      },
+      {
+        "node": "node_MatMul_316",
+        "ratio": 218.45056737404977
+      },
+      {
+        "node": "node_scaled_dot_product_attention_1",
+        "ratio": 186.37345376115343
+      },
+      {
+        "node": "node_scaled_dot_product_attention_5",
+        "ratio": 166.01097354369932
+      },
+      {
+        "node": "node_scaled_dot_product_attention",
+        "ratio": 152.09045657519448
+      },
+      {
+        "node": "node_MatMul_115",
+        "ratio": 133.5916442407129
+      },
+      {
+        "node": "node_MatMul_325",
+        "ratio": 132.04897937517197
+      },
+      {
+        "node": "node_MatMul_182",
+        "ratio": 111.32532090553548
+      },
+      {
+        "node": "node_MatMul_383",
+        "ratio": 111.01841378132961
+      },
+      {
+        "node": "node_MatMul_450",
+        "ratio": 69.92252523022687
+      },
+      {
+        "node": "node_MatMul_459",
+        "ratio": 62.08110313110618
+      },
+      {
+        "node": "node_MatMul_247",
+        "ratio": 57.17974861941018
+      },
+      {
+        "node": "node_MatMul_314",
+        "ratio": 55.45005702203583
+      },
+      {
+        "node": "node_MatMul_394",
+        "ratio": 55.189275613278
+      },
+      {
+        "node": "node_MatMul_402",
+        "ratio": 55.189275613278
+      },
+      {
+        "node": "node_MatMul_410",
+        "ratio": 55.189275613278
+      },
+      {
+        "node": "node_MatMul_327",
+        "ratio": 50.7628355848305
+      },
+      {
+        "node": "node_MatMul_335",
+        "ratio": 50.7628355848305
+      },
+      {
+        "node": "node_MatMul_343",
+        "ratio": 50.7628355848305
+      },
+      {
+        "node": "node_MatMul_193",
+        "ratio": 43.67836203145098
+      },
+      {
+        "node": "node_MatMul_201",
+        "ratio": 43.67836203145098
+      },
+      {
+        "node": "node_MatMul_209",
+        "ratio": 43.67836203145098
+      },
+      {
+        "node": "node_MatMul_113",
+        "ratio": 43.54202372597018
+      },
+      {
+        "node": "node_MatMul_126",
+        "ratio": 37.079148401884815
+      },
+      {
+        "node": "node_MatMul_134",
+        "ratio": 37.079148401884815
+      },
+      {
+        "node": "node_MatMul_142",
+        "ratio": 37.079148401884815
+      },
+      {
+        "node": "node_MatMul_260",
+        "ratio": 35.41576565718024
+      },
+      {
+        "node": "node_MatMul_268",
+        "ratio": 35.41576565718024
+      },
+      {
+        "node": "node_MatMul_276",
+        "ratio": 35.41576565718024
+      },
+      {
+        "node": "node_MatMul_381",
+        "ratio": 34.07559498385187
+      },
+      {
+        "node": "node_MatMul_57",
+        "ratio": 27.68648918064532
+      },
+      {
+        "node": "node_MatMul_65",
+        "ratio": 27.68648918064532
+      },
+      {
+        "node": "node_MatMul_73",
+        "ratio": 27.68648918064532
+      },
+      {
+        "node": "node_MatMul_180",
+        "ratio": 25.6144669977292
+      },
+      {
+        "node": "node_MatMul_169",
+        "ratio": 18.869044685118023
+      },
+      {
+        "node": "node_MatMul_102",
+        "ratio": 15.873715206268765
+      },
+      {
+        "node": "node_MatMul_370",
+        "ratio": 12.756467339025347
+      },
+      {
+        "node": "node_MatMul_303",
+        "ratio": 12.636954086164176
+      },
+      {
+        "node": "node_MatMul_448",
+        "ratio": 12.093389759155606
+      },
+      {
+        "node": "node_MatMul_236",
+        "ratio": 11.922535752162675
+      },
+      {
+        "node": "node_MatMul_437",
+        "ratio": 10.825809799166416
+      }
+    ],
+    "1": [
+      {
+        "node": "node_scaled_dot_product_attention_3",
+        "ratio": 4091.879636343846
+      },
+      {
+        "node": "node_MatMul_392",
+        "ratio": 1632.3717539863326
+      },
+      {
+        "node": "node_scaled_dot_product_attention_4",
+        "ratio": 891.823501177719
+      },
+      {
+        "node": "node_MatMul_191",
+        "ratio": 832.9624394023232
+      },
+      {
+        "node": "node_scaled_dot_product_attention_2",
+        "ratio": 792.6818044063662
+      },
+      {
+        "node": "node_MatMul_124",
+        "ratio": 465.61087035217093
+      },
+      {
+        "node": "node_MatMul_258",
+        "ratio": 373.38594987058775
+      },
+      {
+        "node": "node_MatMul_249",
+        "ratio": 247.0449197374113
+      },
+      {
+        "node": "node_MatMul_316",
+        "ratio": 223.24310156440848
+      },
+      {
+        "node": "node_scaled_dot_product_attention_5",
+        "ratio": 178.2752441332354
+      },
+      {
+        "node": "node_scaled_dot_product_attention_1",
+        "ratio": 172.42574219108178
+      },
+      {
+        "node": "node_scaled_dot_product_attention",
+        "ratio": 153.2913261260222
+      },
+      {
+        "node": "node_MatMul_115",
+        "ratio": 135.94149130758908
+      },
+      {
+        "node": "node_MatMul_182",
+        "ratio": 111.6918742808269
+      },
+      {
+        "node": "node_MatMul_383",
+        "ratio": 111.52111330443277
+      },
+      {
+        "node": "node_MatMul_325",
+        "ratio": 111.40138591438348
+      },
+      {
+        "node": "node_MatMul_314",
+        "ratio": 74.79383114002661
+      },
+      {
+        "node": "node_MatMul_450",
+        "ratio": 69.0127208634883
+      },
+      {
+        "node": "node_MatMul_459",
+        "ratio": 66.20253486442446
+      },
+      {
+        "node": "node_MatMul_394",
+        "ratio": 58.61937782863555
+      },
+      {
+        "node": "node_MatMul_402",
+        "ratio": 58.61937782863555
+      },
+      {
+        "node": "node_MatMul_410",
+        "ratio": 58.61937782863555
+      },
+      {
+        "node": "node_MatMul_247",
+        "ratio": 50.33010380893171
+      },
+      {
+        "node": "node_MatMul_327",
+        "ratio": 49.55758105055631
+      },
+      {
+        "node": "node_MatMul_335",
+        "ratio": 49.55758105055631
+      },
+      {
+        "node": "node_MatMul_343",
+        "ratio": 49.55758105055631
+      },
+      {
+        "node": "node_MatMul_113",
+        "ratio": 45.94202383596748
+      },
+      {
+        "node": "node_MatMul_193",
+        "ratio": 43.13431074682486
+      },
+      {
+        "node": "node_MatMul_201",
+        "ratio": 43.13431074682486
+      },
+      {
+        "node": "node_MatMul_209",
+        "ratio": 43.13431074682486
+      },
+      {
+        "node": "node_MatMul_381",
+        "ratio": 42.84361327637799
+      },
+      {
+        "node": "node_MatMul_126",
+        "ratio": 37.287137850922925
+      },
+      {
+        "node": "node_MatMul_134",
+        "ratio": 37.287137850922925
+      },
+      {
+        "node": "node_MatMul_142",
+        "ratio": 37.287137850922925
+      },
+      {
+        "node": "node_MatMul_260",
+        "ratio": 37.175504430495984
+      },
+      {
+        "node": "node_MatMul_268",
+        "ratio": 37.175504430495984
+      },
+      {
+        "node": "node_MatMul_276",
+        "ratio": 37.175504430495984
+      },
+      {
+        "node": "node_MatMul_57",
+        "ratio": 28.01592639641778
+      },
+      {
+        "node": "node_MatMul_65",
+        "ratio": 28.01592639641778
+      },
+      {
+        "node": "node_MatMul_73",
+        "ratio": 28.01592639641778
+      },
+      {
+        "node": "node_MatMul_180",
+        "ratio": 28.0036676993
+      },
+      {
+        "node": "node_MatMul_169",
+        "ratio": 17.997491825453892
+      },
+      {
+        "node": "node_MatMul_448",
+        "ratio": 16.437877628475444
+      },
+      {
+        "node": "node_MatMul_102",
+        "ratio": 16.014695400832473
+      },
+      {
+        "node": "node_MatMul_236",
+        "ratio": 12.660879363896917
+      },
+      {
+        "node": "node_MatMul_303",
+        "ratio": 11.97117528107132
+      },
+      {
+        "node": "node_MatMul_437",
+        "ratio": 11.907377580258062
+      },
+      {
+        "node": "node_MatMul_370",
+        "ratio": 11.2419182022147
+      }
+    ],
+    "2": [
+      {
+        "node": "node_scaled_dot_product_attention_3",
+        "ratio": 4851.8293713636485
+      },
+      {
+        "node": "node_scaled_dot_product_attention_2",
+        "ratio": 628.2895507431781
+      },
+      {
+        "node": "node_MatMul_191",
+        "ratio": 628.2605899292664
+      },
+      {
+        "node": "node_scaled_dot_product_attention_4",
+        "ratio": 627.8185948733842
+      },
+      {
+        "node": "node_MatMul_392",
+        "ratio": 619.3803202379067
+      },
+      {
+        "node": "node_MatMul_124",
+        "ratio": 510.6993890382494
+      },
+      {
+        "node": "node_MatMul_258",
+        "ratio": 400.0608896158354
+      },
+      {
+        "node": "node_MatMul_249",
+        "ratio": 246.56088417752775
+      },
+      {
+        "node": "node_MatMul_316",
+        "ratio": 218.53454722059448
+      },
+      {
+        "node": "node_scaled_dot_product_attention_1",
+        "ratio": 165.61372154256455
+      },
+      {
+        "node": "node_scaled_dot_product_attention",
+        "ratio": 150.38859648453146
+      },
+      {
+        "node": "node_MatMul_115",
+        "ratio": 135.8261821844321
+      },
+      {
+        "node": "node_scaled_dot_product_attention_5",
+        "ratio": 134.7362796384222
+      },
+      {
+        "node": "node_MatMul_182",
+        "ratio": 112.47541832590304
+      },
+      {
+        "node": "node_MatMul_383",
+        "ratio": 104.87247332543879
+      },
+      {
+        "node": "node_MatMul_325",
+        "ratio": 102.13343377099802
+      },
+      {
+        "node": "node_MatMul_314",
+        "ratio": 67.80088372558096
+      },
+      {
+        "node": "node_MatMul_450",
+        "ratio": 67.39469616556978
+      },
+      {
+        "node": "node_MatMul_459",
+        "ratio": 57.04575929089385
+      },
+      {
+        "node": "node_MatMul_394",
+        "ratio": 53.48246164383515
+      },
+      {
+        "node": "node_MatMul_402",
+        "ratio": 53.48246164383515
+      },
+      {
+        "node": "node_MatMul_410",
+        "ratio": 53.48246164383515
+      },
+      {
+        "node": "node_MatMul_327",
+        "ratio": 45.93657796971896
+      },
+      {
+        "node": "node_MatMul_335",
+        "ratio": 45.93657796971896
+      },
+      {
+        "node": "node_MatMul_343",
+        "ratio": 45.93657796971896
+      },
+      {
+        "node": "node_MatMul_193",
+        "ratio": 42.74972208061321
+      },
+      {
+        "node": "node_MatMul_201",
+        "ratio": 42.74972208061321
+      },
+      {
+        "node": "node_MatMul_209",
+        "ratio": 42.74972208061321
+      },
+      {
+        "node": "node_MatMul_113",
+        "ratio": 41.67308951947453
+      },
+      {
+        "node": "node_MatMul_247",
+        "ratio": 39.32798546898681
+      },
+      {
+        "node": "node_MatMul_126",
+        "ratio": 37.99919464982378
+      },
+      {
+        "node": "node_MatMul_134",
+        "ratio": 37.99919464982378
+      },
+      {
+        "node": "node_MatMul_142",
+        "ratio": 37.99919464982378
+      },
+      {
+        "node": "node_MatMul_381",
+        "ratio": 35.82423299972734
+      },
+      {
+        "node": "node_MatMul_260",
+        "ratio": 35.79623499283922
+      },
+      {
+        "node": "node_MatMul_268",
+        "ratio": 35.79623499283922
+      },
+      {
+        "node": "node_MatMul_276",
+        "ratio": 35.79623499283922
+      },
+      {
+        "node": "node_MatMul_57",
+        "ratio": 27.790059258354443
+      },
+      {
+        "node": "node_MatMul_65",
+        "ratio": 27.790059258354443
+      },
+      {
+        "node": "node_MatMul_73",
+        "ratio": 27.790059258354443
+      },
+      {
+        "node": "node_MatMul_180",
+        "ratio": 27.1611491318125
+      },
+      {
+        "node": "node_MatMul_169",
+        "ratio": 18.125353818084797
+      },
+      {
+        "node": "node_MatMul_448",
+        "ratio": 15.831724836822577
+      },
+      {
+        "node": "node_MatMul_102",
+        "ratio": 15.808774043007228
+      },
+      {
+        "node": "node_MatMul_437",
+        "ratio": 14.552275006197474
+      },
+      {
+        "node": "node_MatMul_236",
+        "ratio": 13.787506514069566
+      },
+      {
+        "node": "node_MatMul_303",
+        "ratio": 13.07483896845383
+      },
+      {
+        "node": "node_MatMul_370",
+        "ratio": 11.642763861508834
+      }
+    ],
+    "3": [
+      {
+        "node": "node_scaled_dot_product_attention_3",
+        "ratio": 2066.816363512771
+      },
+      {
+        "node": "node_MatMul_392",
+        "ratio": 1040.3851090800038
+      },
+      {
+        "node": "node_MatMul_191",
+        "ratio": 700.4405987312804
+      },
+      {
+        "node": "node_scaled_dot_product_attention_2",
+        "ratio": 542.2984305344376
+      },
+      {
+        "node": "node_scaled_dot_product_attention_4",
+        "ratio": 495.4849541477831
+      },
+      {
+        "node": "node_MatMul_124",
+        "ratio": 458.2492902593626
+      },
+      {
+        "node": "node_MatMul_258",
+        "ratio": 398.49680970856497
+      },
+      {
+        "node": "node_MatMul_249",
+        "ratio": 241.1327927712935
+      },
+      {
+        "node": "node_MatMul_316",
+        "ratio": 217.69192360768446
+      },
+      {
+        "node": "node_scaled_dot_product_attention_1",
+        "ratio": 204.7193286642036
+      },
+      {
+        "node": "node_scaled_dot_product_attention",
+        "ratio": 167.55599340233167
+      },
+      {
+        "node": "node_scaled_dot_product_attention_5",
+        "ratio": 167.11700706657572
+      },
+      {
+        "node": "node_MatMul_115",
+        "ratio": 134.21263482280432
+      },
+      {
+        "node": "node_MatMul_325",
+        "ratio": 125.42585479024835
+      },
+      {
+        "node": "node_MatMul_383",
+        "ratio": 111.19599851980178
+      },
+      {
+        "node": "node_MatMul_182",
+        "ratio": 107.1371393010027
+      },
+      {
+        "node": "node_MatMul_314",
+        "ratio": 78.546512130295
+      },
+      {
+        "node": "node_MatMul_450",
+        "ratio": 70.514605127807
+      },
+      {
+        "node": "node_MatMul_459",
+        "ratio": 66.86783714946947
+      },
+      {
+        "node": "node_MatMul_394",
+        "ratio": 56.20079162500964
+      },
+      {
+        "node": "node_MatMul_402",
+        "ratio": 56.20079162500964
+      },
+      {
+        "node": "node_MatMul_410",
+        "ratio": 56.20079162500964
+      },
+      {
+        "node": "node_MatMul_327",
+        "ratio": 46.63394252797714
+      },
+      {
+        "node": "node_MatMul_335",
+        "ratio": 46.63394252797714
+      },
+      {
+        "node": "node_MatMul_343",
+        "ratio": 46.63394252797714
+      },
+      {
+        "node": "node_MatMul_193",
+        "ratio": 43.05870673931366
+      },
+      {
+        "node": "node_MatMul_201",
+        "ratio": 43.05870673931366
+      },
+      {
+        "node": "node_MatMul_209",
+        "ratio": 43.05870673931366
+      },
+      {
+        "node": "node_MatMul_113",
+        "ratio": 41.75970193616323
+      },
+      {
+        "node": "node_MatMul_247",
+        "ratio": 40.53199010613963
+      },
+      {
+        "node": "node_MatMul_126",
+        "ratio": 37.015149532574405
+      },
+      {
+        "node": "node_MatMul_134",
+        "ratio": 37.015149532574405
+      },
+      {
+        "node": "node_MatMul_142",
+        "ratio": 37.015149532574405
+      },
+      {
+        "node": "node_MatMul_260",
+        "ratio": 35.103210875441135
+      },
+      {
+        "node": "node_MatMul_268",
+        "ratio": 35.103210875441135
+      },
+      {
+        "node": "node_MatMul_276",
+        "ratio": 35.103210875441135
+      },
+      {
+        "node": "node_MatMul_381",
+        "ratio": 34.70115578709473
+      },
+      {
+        "node": "node_MatMul_180",
+        "ratio": 30.168347231326933
+      },
+      {
+        "node": "node_MatMul_57",
+        "ratio": 27.848745488421038
+      },
+      {
+        "node": "node_MatMul_65",
+        "ratio": 27.848745488421038
+      },
+      {
+        "node": "node_MatMul_73",
+        "ratio": 27.848745488421038
+      },
+      {
+        "node": "node_MatMul_448",
+        "ratio": 20.09843534069822
+      },
+      {
+        "node": "node_MatMul_169",
+        "ratio": 18.72709831646874
+      },
+      {
+        "node": "node_MatMul_102",
+        "ratio": 15.922071346791553
+      },
+      {
+        "node": "node_MatMul_236",
+        "ratio": 12.149175600687576
+      },
+      {
+        "node": "node_MatMul_437",
+        "ratio": 11.994957499387557
+      },
+      {
+        "node": "node_MatMul_303",
+        "ratio": 11.757065653790889
+      },
+      {
+        "node": "node_MatMul_370",
+        "ratio": 11.414681433858004
+      }
+    ],
+    "4": [
+      {
+        "node": "node_scaled_dot_product_attention_3",
+        "ratio": 4557.431085117116
+      },
+      {
+        "node": "node_MatMul_392",
+        "ratio": 894.3946527378237
+      },
+      {
+        "node": "node_MatMul_191",
+        "ratio": 797.9650893233154
+      },
+      {
+        "node": "node_scaled_dot_product_attention_2",
+        "ratio": 738.8812992990586
+      },
+      {
+        "node": "node_scaled_dot_product_attention_4",
+        "ratio": 682.0504398089314
+      },
+      {
+        "node": "node_MatMul_124",
+        "ratio": 509.69093543200387
+      },
+      {
+        "node": "node_MatMul_258",
+        "ratio": 414.93892774470527
+      },
+      {
+        "node": "node_MatMul_249",
+        "ratio": 248.61240483134134
+      },
+      {
+        "node": "node_MatMul_316",
+        "ratio": 222.7129851936809
+      },
+      {
+        "node": "node_scaled_dot_product_attention_5",
+        "ratio": 211.57425108521954
+      },
+      {
+        "node": "node_scaled_dot_product_attention_1",
+        "ratio": 178.6737727368787
+      },
+      {
+        "node": "node_scaled_dot_product_attention",
+        "ratio": 154.18323368154014
+      },
+      {
+        "node": "node_MatMul_325",
+        "ratio": 141.10097354913924
+      },
+      {
+        "node": "node_MatMul_115",
+        "ratio": 134.68499149012197
+      },
+      {
+        "node": "node_MatMul_383",
+        "ratio": 116.18354577024769
+      },
+      {
+        "node": "node_MatMul_182",
+        "ratio": 109.50305862723447
+      },
+      {
+        "node": "node_MatMul_314",
+        "ratio": 71.33017321014415
+      },
+      {
+        "node": "node_MatMul_450",
+        "ratio": 67.58061160787561
+      },
+      {
+        "node": "node_MatMul_394",
+        "ratio": 57.46499776168589
+      },
+      {
+        "node": "node_MatMul_402",
+        "ratio": 57.46499776168589
+      },
+      {
+        "node": "node_MatMul_410",
+        "ratio": 57.46499776168589
+      },
+      {
+        "node": "node_MatMul_459",
+        "ratio": 55.80729767739413
+      },
+      {
+        "node": "node_MatMul_381",
+        "ratio": 51.748501912637494
+      },
+      {
+        "node": "node_MatMul_247",
+        "ratio": 50.60818143279057
+      },
+      {
+        "node": "node_MatMul_327",
+        "ratio": 50.082657956335325
+      },
+      {
+        "node": "node_MatMul_335",
+        "ratio": 50.082657956335325
+      },
+      {
+        "node": "node_MatMul_343",
+        "ratio": 50.082657956335325
+      },
+      {
+        "node": "node_MatMul_113",
+        "ratio": 46.430821868098825
+      },
+      {
+        "node": "node_MatMul_193",
+        "ratio": 44.83051590371221
+      },
+      {
+        "node": "node_MatMul_201",
+        "ratio": 44.83051590371221
+      },
+      {
+        "node": "node_MatMul_209",
+        "ratio": 44.83051590371221
+      },
+      {
+        "node": "node_MatMul_260",
+        "ratio": 37.577669936114376
+      },
+      {
+        "node": "node_MatMul_268",
+        "ratio": 37.577669936114376
+      },
+      {
+        "node": "node_MatMul_276",
+        "ratio": 37.577669936114376
+      },
+      {
+        "node": "node_MatMul_126",
+        "ratio": 36.731162858803025
+      },
+      {
+        "node": "node_MatMul_134",
+        "ratio": 36.731162858803025
+      },
+      {
+        "node": "node_MatMul_142",
+        "ratio": 36.731162858803025
+      },
+      {
+        "node": "node_MatMul_180",
+        "ratio": 28.40273374943392
+      },
+      {
+        "node": "node_MatMul_57",
+        "ratio": 27.985888214210934
+      },
+      {
+        "node": "node_MatMul_65",
+        "ratio": 27.985888214210934
+      },
+      {
+        "node": "node_MatMul_73",
+        "ratio": 27.985888214210934
+      },
+      {
+        "node": "node_MatMul_448",
+        "ratio": 20.111263640924157
+      },
+      {
+        "node": "node_MatMul_169",
+        "ratio": 19.945573094152376
+      },
+      {
+        "node": "node_MatMul_102",
+        "ratio": 16.017530528256376
+      },
+      {
+        "node": "node_MatMul_437",
+        "ratio": 13.54606171132354
+      },
+      {
+        "node": "node_MatMul_236",
+        "ratio": 12.954725814482742
+      },
+      {
+        "node": "node_MatMul_303",
+        "ratio": 12.861372197772225
+      },
+      {
+        "node": "node_MatMul_370",
+        "ratio": 11.036012934264347
+      }
+    ]
+  }
 }
