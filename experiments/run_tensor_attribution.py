@@ -206,11 +206,37 @@ def main() -> None:
     ap.add_argument("--keep-graphs", action="store_true")
     ap.add_argument("--analyse-only", action="store_true",
                     help="read probabilities already written and report")
+    ap.add_argument("--rank-only", action="store_true",
+                    help="compute and store the node ranking alone, without "
+                         "quantising or scoring; needs the graphs")
     a = ap.parse_args()
 
     cfg = yaml.safe_load(pathlib.Path(a.config).read_text())
     seeds = a.seeds or cfg["seed_list"]
     sweep = sorted(set(a.sweep))
+
+    if a.rank_only:
+        # The ranking needs the graphs but neither quantises nor scores, so it
+        # is minutes rather than hours. Kept separable because the sweep that
+        # computes it is long enough to be worth not repeating.
+        encode = tokeniser(cfg)
+        from qcal.data import read_jsonl
+        ptq = read_jsonl(PROC / "ptq_calib.jsonl", "ptq_calib")
+        calib = encode(ptq.text[:cfg["quantisation"]["calibration_samples"]])
+        out = RAW / f"tensor_attribution_{a.variant}.json"
+        stored = json.loads(out.read_text()) if out.exists() else {}
+        ranking = {}
+        for seed in seeds:
+            fp32 = MODELS / f"{a.variant}_seed{seed}" / "fp32.onnx"
+            ranked = rank_nodes(fp32, operand_ratios(fp32, *calib))
+            ranking[str(seed)] = [{"node": n, "ratio": r} for n, r in ranked]
+            say(f"  seed {seed}: {len(ranked)} nodes, worst "
+                f"{ranked[0][0]} at {ranked[0][1]:.1f}")
+        stored["ranking"] = ranking
+        RAW.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(stored, indent=2))
+        say(f"\nwrote ranking into {out}")
+        return
 
     if not a.analyse_only:
         encode = tokeniser(cfg)
@@ -251,7 +277,12 @@ def main() -> None:
                      "per_seed": [float(x) for x in cov]})
 
     RAW.mkdir(parents=True, exist_ok=True)
-    (RAW / f"tensor_attribution_{a.variant}.json").write_text(json.dumps(
+    out = RAW / f"tensor_attribution_{a.variant}.json"
+    if not ranked and out.exists():
+        # --analyse-only does not compute a ranking, and an empty one must not
+        # replace a stored one that cost the graphs to produce.
+        ranked = json.loads(out.read_text()).get("ranking", {})
+    out.write_text(json.dumps(
         {"variant": a.variant, "seeds": seeds, "target": TARGET,
          "fp32_coverage": float(base.mean()), "sweep": rows,
          "ranking": ranked}, indent=2))
