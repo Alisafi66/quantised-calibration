@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import json
 import pathlib
+import tempfile
 import sys
 
 import numpy as np
@@ -51,7 +52,8 @@ def operand_ratios(fp32: pathlib.Path, ids: np.ndarray,
     """Max over median absolute value, per MatMul activation operand."""
     import onnxruntime as ort
 
-    exposed = pathlib.Path("/tmp/fp32_attribution_exposed.onnx")
+    exposed = (pathlib.Path(tempfile.gettempdir())
+               / "fp32_attribution_exposed.onnx")
     names = expose_matmul_inputs(fp32, exposed)
     sess = ort.InferenceSession(str(exposed), providers=["CPUExecutionProvider"])
     wanted = [o.name for o in sess.get_outputs() if o.name in names]

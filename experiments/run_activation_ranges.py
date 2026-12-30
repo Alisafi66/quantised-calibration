@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import json
 import pathlib
+import tempfile
 import sys
 
 import numpy as np
@@ -99,7 +100,7 @@ def transformer_ranges(rows: int, variant: str, seed: int) -> list[dict]:
     check_graph_is_the_published_one(fp32, variant, seed, t_ids, t_mask,
                                      test.label)
 
-    exposed = pathlib.Path("/tmp/fp32_exposed.onnx")
+    exposed = pathlib.Path(tempfile.gettempdir()) / "fp32_exposed.onnx"
     names = expose_matmul_inputs(fp32, exposed)
     say(f"  exposed {len(names)} activation operands of MatMul nodes")
 
