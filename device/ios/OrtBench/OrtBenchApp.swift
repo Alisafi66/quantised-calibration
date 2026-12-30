@@ -127,6 +127,22 @@ struct ContentView: View {
     @State private var running = false
     @State private var wrote: URL?
 
+    private func start() {
+        guard !running else { return }
+        running = true
+        output = "running, this takes a few minutes"
+        DispatchQueue.global(qos: .userInitiated).async {
+            let r = runBenchmark(settings)
+            DispatchQueue.main.async {
+                output = r.text
+                wrote = r.file
+                running = false
+                print(r.text)
+                if CommandLine.arguments.contains("--autorun") { exit(r.ok ? 0 : 1) }
+            }
+        }
+    }
+
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 12) {
@@ -138,18 +154,7 @@ struct ContentView: View {
                                        atPath: documents().appendingPathComponent($0).path)
                                }.joined(separator: ", "))
 
-                Button(running ? "Running" : "Run benchmark") {
-                    running = true
-                    output = "running, this takes a few minutes"
-                    DispatchQueue.global(qos: .userInitiated).async {
-                        let r = runBenchmark(settings)
-                        DispatchQueue.main.async {
-                            output = r.text
-                            wrote = r.file
-                            running = false
-                        }
-                    }
-                }
+                Button(running ? "Running" : "Run benchmark") { start() }
                 .buttonStyle(.borderedProminent)
                 .disabled(running)
 
@@ -163,6 +168,11 @@ struct ContentView: View {
             }
             .padding()
             .navigationTitle("ORT bench")
+            .onAppear {
+                // devicectl passes trailing arguments through to the app, which
+                // lets the whole measurement run from one command.
+                if CommandLine.arguments.contains("--autorun") { start() }
+            }
         }
     }
 }

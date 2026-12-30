@@ -39,3 +39,6 @@ device/ort/
 !device/bench
 # the ONNX Runtime iOS framework is 43 MB and fetched from nuget; see device/ios/README
 device/ios/ort/
+device/ios/build/
+device/ios/OrtBench.xcodeproj/xcuserdata/
+device/ios/OrtBench.xcodeproj/project.xcworkspace/xcuserdata/

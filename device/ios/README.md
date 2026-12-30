@@ -56,6 +56,17 @@ which is long enough for a measurement run.
 
 ## Running
 
+One command does the whole measurement, which keeps the run reproducible
+rather than depending on a finger on a button:
+
+```bash
+./device/ios/run_on_device.sh models/balanced_seed0
+```
+
+It builds, installs, copies the graphs, launches with `--autorun`, and brings
+`latency_<model>.json` back into `results/device/`. Everything below is what
+it does, for when a step needs doing by hand.
+
 The app reads `fp32.onnx`, `int8.onnx` and `int4.onnx` from its Documents
 directory and refuses to run until all three are there. They are not bundled:
 at 256, 133 and 116 MB they would make a half-gigabyte app and a slow build.

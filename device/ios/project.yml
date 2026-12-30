@@ -41,3 +41,4 @@ targets:
         HEADER_SEARCH_PATHS[sdk=iphonesimulator*]: $(inherited) $(SRCROOT)/.. $(SRCROOT)/ort/onnxruntime.xcframework/ios-arm64_x86_64-simulator/onnxruntime.framework/Headers
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: NS35HZLH9U

@@ -131,6 +131,7 @@
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					AE04A46E2C601EA2C4F0FFB6 = {
+						DevelopmentTeam = NS35HZLH9U;
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -232,6 +233,7 @@
 				CLANG_CXX_LIBRARY = "libc++";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = NS35HZLH9U;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"\"ort\"",
@@ -324,6 +326,7 @@
 				CLANG_CXX_LIBRARY = "libc++";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = NS35HZLH9U;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"\"ort\"",
