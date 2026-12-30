@@ -10,6 +10,8 @@ results/raw/*
 # the activation ranges are the one result that cannot be regenerated
 # without a 256 MB graph, so the measurement itself is kept
 !results/raw/activation_ranges_*.json
+# same for the attribution sweep, which needs the graphs and hours of CPU
+!results/raw/tensor_attribution_*.json
 # figures are small, reproducible and belong with the text that cites them
 !results/figures/*.pdf
 !results/figures/*.png
