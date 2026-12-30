@@ -158,8 +158,12 @@ def main(rows: int, variant: str, seed: int) -> None:
            "transformer_ratio_median": float(np.median(r_all)),
            "transformer_ratio_max": float(max(r_all))}
     RAW.mkdir(parents=True, exist_ok=True)
-    (RAW / "activation_ranges.json").write_text(json.dumps(out, indent=2))
-    say(f"\nwrote {RAW}/activation_ranges.json")
+    # Named by variant and seed. A single filename would let a sweep over
+    # seeds overwrite itself and leave only the last one standing, which is
+    # the sort of silent loss this script already guards against upstream.
+    name = f"activation_ranges_{variant}_seed{seed}.json"
+    (RAW / name).write_text(json.dumps(out, indent=2))
+    say(f"\nwrote {RAW}/{name}")
 
 
 if __name__ == "__main__":
