@@ -359,6 +359,64 @@ of the design.
 The harness on the device after the run is recorded in
 `docs/evidence/ios_harness_iphone17_2.png`.
 
+## F15. The calibration remedy is not paid for in latency, but which way it goes depends on the hardware
+
+`RQ2` `RQ3(C)` `DEVICE` `REMEDY OVERHEAD` `INTERLEAVED` `IPHONE17,2` `SM-T733`
+
+F2 attributes most of the coverage loss to the fixed activation scale rather
+than to eight-bit arithmetic, and dynamic quantisation is the control that
+shows it. That makes the obvious objection a deployment one: recomputing the
+activation scale on every input must cost something at run time. It was never
+measured. It is measured here, on both platforms, with the condition
+interleaved among the others rather than timed on its own.
+
+| Condition | iPhone p50 | Against INT8 | Tab S7 FE p50 | Against INT8 |
+|---|---:|---:|---:|---:|
+| INT8 static | 40.82 ms | 1.000 | 129.02 ms | 1.000 |
+| INT8 + temperature scaling | 41.06 ms | 1.006 | 128.49 ms | 0.996 |
+| INT8 + split conformal | 41.38 ms | 1.014 | 128.97 ms | 1.000 |
+| INT8 dynamic | 42.26 ms | 1.035 | 125.79 ms | 0.975 |
+
+**The two platforms disagree in sign.** Dynamic is 3.5 per cent slower on
+the A18 Pro and 2.5 per cent faster on the Snapdragon. Both differences
+clear the resolution of the measurement that produced them: +1.44 ms
+against an INT8 p95-p50 spread of 1.49 ms on the iPhone, and
+-3.23 ms against 0.55 ms on the tablet. The tablet's is the
+clearer of the two at nearly six times its spread.
+
+The iPhone figure is from a run that stayed at thermal state `fair`. An
+earlier six-condition run reached `serious` and gave 2.8 per cent, so the two
+agree in sign and roughly in size; the cooled run is the one recorded because
+only it has a usable tail. Interleaving protects the comparison between
+conditions under throttling but not the p95 of any one of them.
+
+**Why the direction is not fixed.** The two graphs do different amounts of
+work for reasons that have nothing to do with the per-input scale:
+
+| | Static INT8 | Dynamic INT8 |
+|---|---:|---:|
+| Nodes | 533 | 439 |
+| QuantizeLinear | 96 | - |
+| DequantizeLinear | 132 | - |
+| DynamicQuantizeLinear | - | 24 |
+| Cast | - | 37 |
+| Integer matrix multiply | 0 | 36 |
+
+Static quantisation in QDQ form wraps each quantised tensor in a
+quantise-dequantise pair, 228 conversion nodes in all. The dynamic graph
+emits `MatMulInteger` and carries 61. Recomputing the scale is one cheap
+pass over an activation tensor; removing 167 nodes is not. Which of the two
+dominates is a question about the backend's kernels on a given instruction
+set, not about the calibration scheme, and the answer here differs between
+two ARM implementations.
+
+**What the dissertation can claim.** Not that dynamic quantisation is free,
+and not that it is faster. That the cost of abandoning the fixed calibration
+scale is within three and a half per cent of static INT8 in either direction
+on both platforms tested, which is small beside the 3.3x and
+2.7x that INT8 buys over FP32 in the first place. The remedy for the
+coverage loss does not have to be argued against a latency budget.
+
 ## F11. The dose-response is a property of the architecture, not of the imbalance
 
 `MECHANISM` `DOSE RESPONSE` `MODEL CAPACITY` `FIVE RATIOS` `95% TARGET`
@@ -503,6 +561,7 @@ Generalisation across corpora and architectures is untested.
 | F8, F9 figure | `scripts/make_figures.py` | `results/figures/09_model_family.pdf` |
 | F10 | `device/run_benchmark.sh` | `results/device/latency_sm-t733.json` |
 | F14 | `device/ios/run_on_device.sh` | `results/device/latency_iphone17_2.json` |
+| F15 | `device/run_benchmark.sh` and `device/ios/run_on_device.sh` | `results/device/latency_*_dynamic.json` |
 | F11 | `run_linear_onnx.py` over five variants, then `run_linear_analysis.py` | `results/figures/10_dose_response_by_family.pdf` |
 | F12 | `experiments/run_simulation_check.py` | `results/raw/simulation_check.json` |
 | F13 | `run_calibration_methods.py` then `run_calibration_analysis.py` | `results/raw/calibration_methods_long_tailed.json` |

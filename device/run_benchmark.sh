@@ -42,7 +42,7 @@ if [ -e "$OUT" ] && [ "${FORCE:-0}" != "1" ]; then
   exit 1
 fi
 
-for m in fp32 int8 int4; do
+for m in fp32 int8 int4 int8_dynamic; do
   [ -f "$MODELS/$m.onnx" ] || { echo "missing $MODELS/$m.onnx" >&2; exit 1; }
 done
 
@@ -50,7 +50,7 @@ done
 "$ADB" push -q device/bench "$REMOTE/" >/dev/null
 "$ADB" push -q device/ort/lib/libonnxruntime.so "$REMOTE/" >/dev/null
 "$ADB" shell "chmod 755 $REMOTE/bench"
-for m in fp32 int8 int4; do "$ADB" push -q "$MODELS/$m.onnx" "$REMOTE/" >/dev/null; done
+for m in fp32 int8 int4 int8_dynamic; do "$ADB" push -q "$MODELS/$m.onnx" "$REMOTE/" >/dev/null; done
 
 MODEL_NAME=$(prop ro.product.model)
 START=$(temp)
@@ -61,7 +61,8 @@ RESULT=$("$ADB" shell "cd $REMOTE && LD_LIBRARY_PATH=. ./bench \
     --temperature $TEMPERATURE --qhat $QHAT \
     fp32=fp32.onnx int8=int8.onnx int4=int4.onnx \
     int8_temperature=int8.onnx,temperature \
-    int8_conformal=int8.onnx,conformal" | tr -d '\r')
+    int8_conformal=int8.onnx,conformal \
+    int8_dynamic=int8_dynamic.onnx" | tr -d '\r')
 END=$(temp)
 echo "device temperature after:  $(echo "scale=1; $END/10" | bc) C"
 

@@ -9,7 +9,7 @@ import UIKit
 // its place. It is four coarse levels rather than degrees and must be reported
 // as such.
 
-private let graphs = ["fp32.onnx", "int8.onnx", "int4.onnx"]
+private let graphs = ["fp32.onnx", "int8.onnx", "int4.onnx", "int8_dynamic.onnx"]
 
 private func documents() -> URL {
     FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -81,6 +81,7 @@ func runBenchmark(_ s: Settings) -> (ok: Bool, text: String, file: URL?) {
         "int4=\(path("int4.onnx"))",
         "int8_temperature=\(path("int8.onnx")),temperature",
         "int8_conformal=\(path("int8.onnx")),conformal",
+        "int8_dynamic=\(path("int8_dynamic.onnx"))",
     ]
     let raw = BenchBridge.run(withArguments: args)
     let after = thermalState()
@@ -100,7 +101,7 @@ func runBenchmark(_ s: Settings) -> (ok: Bool, text: String, file: URL?) {
     if let conditions = body["conditions"] as? [String: Any],
        let int8 = (conditions["int8"] as? [String: Any])?["p50_ms"] as? Double {
         var overhead: [String: Any] = [:]
-        for key in ["int8_temperature", "int8_conformal"] {
+        for key in ["int8_temperature", "int8_conformal", "int8_dynamic"] {
             if let c = conditions[key] as? [String: Any],
                let p50 = c["p50_ms"] as? Double {
                 overhead[key] = ["p50_ms": p50,

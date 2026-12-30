@@ -1,0 +1,92 @@
+{
+  "batch" : 1,
+  "conditions" : {
+    "fp32" : {
+      "checksum" : 0,
+      "mean_ms" : 133.99950000000001,
+      "min_ms" : 122.8623,
+      "n" : 200,
+      "p50_ms" : 134.88030000000001,
+      "p95_ms" : 140.1215,
+      "remedy" : "none"
+    },
+    "int4" : {
+      "checksum" : 0,
+      "mean_ms" : 141.06880000000001,
+      "min_ms" : 129.1986,
+      "n" : 200,
+      "p50_ms" : 141.82060000000001,
+      "p95_ms" : 147.58449999999999,
+      "remedy" : "none"
+    },
+    "int8" : {
+      "checksum" : 0,
+      "mean_ms" : 40.704999999999998,
+      "min_ms" : 38.347900000000003,
+      "n" : 200,
+      "p50_ms" : 40.815800000000003,
+      "p95_ms" : 42.305500000000002,
+      "remedy" : "none"
+    },
+    "int8_conformal" : {
+      "checksum" : 880,
+      "mean_ms" : 41.876899999999999,
+      "min_ms" : 38.616500000000002,
+      "n" : 200,
+      "p50_ms" : 41.382899999999999,
+      "p95_ms" : 45.843000000000004,
+      "remedy" : "conformal"
+    },
+    "int8_dynamic" : {
+      "checksum" : 0,
+      "mean_ms" : 42.527700000000003,
+      "min_ms" : 39.622599999999998,
+      "n" : 200,
+      "p50_ms" : 42.255699999999997,
+      "p95_ms" : 46.275300000000001,
+      "remedy" : "none"
+    },
+    "int8_temperature" : {
+      "checksum" : 0,
+      "mean_ms" : 41.6113,
+      "min_ms" : 38.265300000000003,
+      "n" : 200,
+      "p50_ms" : 41.057499999999997,
+      "p95_ms" : 45.815300000000001,
+      "remedy" : "temperature"
+    }
+  },
+  "device" : {
+    "low_power_mode" : false,
+    "memory_mb" : 7622,
+    "model" : "iPhone17,2",
+    "processors" : 6,
+    "system" : "iOS 27.2.1",
+    "thermal_note" : "iOS exposes no battery temperature; ProcessInfo.thermalState is four coarse levels and is not comparable with the Android reading in degrees.",
+    "thermal_state_after" : "fair",
+    "thermal_state_before" : "nominal"
+  },
+  "peak_rss_kb" : 1380592,
+  "qhat" : 0.90000000000000002,
+  "remedy_overhead" : {
+    "int8_conformal" : {
+      "added_ms" : 0.56709999999999638,
+      "p50_ms" : 41.382899999999999,
+      "ratio_against_int8" : 1.0138941292342671
+    },
+    "int8_dynamic" : {
+      "added_ms" : 1.4398999999999944,
+      "p50_ms" : 42.255699999999997,
+      "ratio_against_int8" : 1.0352780050862656
+    },
+    "int8_temperature" : {
+      "added_ms" : 0.24169999999999447,
+      "p50_ms" : 41.057499999999997,
+      "ratio_against_int8" : 1.0059217263902702
+    }
+  },
+  "rounds" : 5,
+  "temperature" : 1.3700000000000001,
+  "threads" : 1,
+  "warmup" : 20
+}

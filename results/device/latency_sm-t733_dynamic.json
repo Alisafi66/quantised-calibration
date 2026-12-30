@@ -1,0 +1,85 @@
+{
+  "batch": 1,
+  "threads": 1,
+  "warmup": 20,
+  "rounds": 5,
+  "temperature": 1.37,
+  "qhat": 0.9,
+  "peak_rss_kb": 1423604,
+  "conditions": {
+    "fp32": {
+      "remedy": "none",
+      "n": 200,
+      "mean_ms": 347.8486,
+      "p50_ms": 346.7758,
+      "p95_ms": 348.0793,
+      "min_ms": 345.8494,
+      "checksum": 0.0
+    },
+    "int8": {
+      "remedy": "none",
+      "n": 200,
+      "mean_ms": 129.1096,
+      "p50_ms": 129.0247,
+      "p95_ms": 129.5761,
+      "min_ms": 128.4798,
+      "checksum": 0.0
+    },
+    "int4": {
+      "remedy": "none",
+      "n": 200,
+      "mean_ms": 355.1684,
+      "p50_ms": 351.3876,
+      "p95_ms": 378.702,
+      "min_ms": 350.0659,
+      "checksum": 0.0
+    },
+    "int8_temperature": {
+      "remedy": "temperature",
+      "n": 200,
+      "mean_ms": 128.9335,
+      "p50_ms": 128.4856,
+      "p95_ms": 129.2387,
+      "min_ms": 127.9481,
+      "checksum": 0.0
+    },
+    "int8_conformal": {
+      "remedy": "conformal",
+      "n": 200,
+      "mean_ms": 129.3328,
+      "p50_ms": 128.9655,
+      "p95_ms": 129.7061,
+      "min_ms": 128.6565,
+      "checksum": 880.0
+    },
+    "int8_dynamic": {
+      "remedy": "none",
+      "n": 200,
+      "mean_ms": 125.8926,
+      "p50_ms": 125.7934,
+      "p95_ms": 126.5128,
+      "min_ms": 125.4212,
+      "checksum": 0.0
+    }
+  },
+  "device": {
+    "model": "samsung SM-T733",
+    "soc": "lahaina",
+    "android": "14 (API 34)",
+    "power": "mains, USB connected",
+    "temperature_c_before": 26.5,
+    "temperature_c_after": 28.1
+  },
+  "remedy_overhead": {
+    "int8_temperature": {
+      "p50_ms": 128.4856,
+      "ratio_against_int8": 0.9958,
+      "added_ms": -0.5391
+    },
+    "int8_conformal": {
+      "p50_ms": 128.9655,
+      "ratio_against_int8": 0.9995,
+      "added_ms": -0.0592
+    }
+  }
+}
