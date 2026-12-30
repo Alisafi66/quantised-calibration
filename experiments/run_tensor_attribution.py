@@ -126,10 +126,17 @@ def run_seed(variant: str, seed: int, splits: dict, calib: tuple,
         f"{ranked[0][1]:.1f} ({ranked[0][0]}), median "
         f"{np.median([r for _, r in ranked]):.1f}")
 
+    OUT.mkdir(parents=True, exist_ok=True)
+    npz = OUT / f"{variant}_seed{seed}_test.npz"
     probs: dict[str, np.ndarray] = {}
     for k in sweep:
-        if k > len(ranked):
-            say(f"  k={k} exceeds {len(ranked)} nodes; skipped")
+        # Excluding every ranked node leaves nothing quantised, so the graph
+        # comes back float and is FP32 by another name rather than a point on
+        # the sweep. assert_quantised refuses it, correctly, which is why the
+        # bound is not k > len(ranked).
+        if k >= len(ranked):
+            say(f"  k={k} excludes all {len(ranked)} nodes, which is FP32; "
+                "skipped")
             continue
         exclude = [name for name, _ in ranked[:k]]
         out = graph_dir / f"attribution_top{k}.onnx"
@@ -141,10 +148,10 @@ def run_seed(variant: str, seed: int, splits: dict, calib: tuple,
             + ", ".join(f"{op} {n}" for op, n in sorted(counts.items())))
         if not keep_graphs:
             out.unlink(missing_ok=True)
+        # Written after every point. The sweep is slow enough that losing it
+        # to a failure at the last step costs a night.
+        np.savez_compressed(npz, label=test.label, **probs)
 
-    OUT.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(OUT / f"{variant}_seed{seed}_test.npz",
-                        label=test.label, **probs)
     return {"ranked": [{"node": n, "ratio": r} for n, r in ranked]}
 
 
