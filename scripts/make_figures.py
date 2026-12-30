@@ -550,7 +550,18 @@ def transformer_delta(variant: str):
 def fig_model_family():
     """The loss needs a transformer, and the activations say why."""
     import json
-    ranges = json.loads((RAW / "activation_ranges.json").read_text())
+    # One file per seed. Pooling them puts the seed-to-seed spread and the
+    # tensor-to-tensor spread in the same cloud, which is the honest picture:
+    # a single seed's median is not the quantity the claim rests on.
+    files = sorted(RAW.glob("activation_ranges_balanced_seed*.json"))
+    if not files:
+        raise SystemExit("no activation_ranges_balanced_seed*.json in "
+                         f"{RAW}; run experiments/run_activation_ranges.py "
+                         "on the machine that holds the graphs")
+    per_seed = [json.loads(f.read_text()) for f in files]
+    ranges = {"transformer": [t for r in per_seed for t in r["transformer"]],
+              "tfidf_ratio": per_seed[0]["tfidf_ratio"],
+              "seeds": [r["seed"] for r in per_seed]}
 
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.9),
                              gridspec_kw={"width_ratios": [1.25, 1.0]})
@@ -596,7 +607,9 @@ def fig_model_family():
                 color="#555555")
     ax.set_yscale("log")
     ax.set_xticks([0.0, 1.0])
-    ax.set_xticklabels(["TF-IDF\nfeatures", "DistilBERT\n48 MatMul operands"],
+    ax.set_xticklabels(["TF-IDF\nfeatures",
+                        f"DistilBERT\n48 MatMul operands, "
+                        f"{len(ranges['seeds'])} seeds"],
                        fontsize=8)
     ax.set_xlim(-0.45, 1.65)
     ax.set_ylabel("largest value / median value")

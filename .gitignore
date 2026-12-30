@@ -9,7 +9,7 @@ results/raw/*
 !results/raw/.gitkeep
 # the activation ranges are the one result that cannot be regenerated
 # without a 256 MB graph, so the measurement itself is kept
-!results/raw/activation_ranges.json
+!results/raw/activation_ranges_*.json
 # figures are small, reproducible and belong with the text that cites them
 !results/figures/*.pdf
 !results/figures/*.png
