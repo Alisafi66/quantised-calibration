@@ -155,6 +155,21 @@ def run_seed(variant: str, seed: int, splits: dict, calib: tuple,
     return {"ranked": [{"node": n, "ratio": r} for n, r in ranked]}
 
 
+def measured_sweep(variant: str, seeds: list[int],
+                   sweep: list[int]) -> list[int]:
+    """The requested points that were actually written, for every seed.
+
+    A point the run skipped, such as one that excludes every ranked node and
+    so quantises nothing, is absent from the archive. Asking for it here would
+    throw away a completed sweep over a point that was never measurable.
+    """
+    have = None
+    for seed in seeds:
+        keys = set(np.load(OUT / f"{variant}_seed{seed}_test.npz").files)
+        have = keys if have is None else (have & keys)
+    return [k for k in sweep if f"top{k}" in (have or set())]
+
+
 def coverage_series(variant: str, seeds: list[int],
                     sweep: list[int]) -> dict[str, np.ndarray]:
     """Coverage per seed at the threshold carried from full precision."""
@@ -210,6 +225,11 @@ def main() -> None:
     else:
         ranked = {}
 
+    measured = measured_sweep(a.variant, seeds, sweep)
+    if measured != sweep:
+        missing = [k for k in sweep if k not in measured]
+        say(f"  not measured, so not reported: k={missing}")
+    sweep = measured
     series = coverage_series(a.variant, seeds, sweep)
     base = series["fp32"]
     full = series[f"top{sweep[0]}"] if sweep[0] == 0 else None
