@@ -356,6 +356,9 @@ What controls thermal confounding is the interleaving, which is identical on
 both platforms. The coarser thermal reading is a limitation of the record, not
 of the design.
 
+The harness on the device after the run is recorded in
+`docs/evidence/ios_harness_iphone17_2.png`.
+
 ## F11. The dose-response is a property of the architecture, not of the imbalance
 
 `MECHANISM` `DOSE RESPONSE` `MODEL CAPACITY` `FIVE RATIOS` `95% TARGET`
