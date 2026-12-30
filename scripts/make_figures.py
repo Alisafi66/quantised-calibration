@@ -608,8 +608,8 @@ def fig_model_family():
     ax.set_yscale("log")
     ax.set_xticks([0.0, 1.0])
     ax.set_xticklabels(["TF-IDF\nfeatures",
-                        f"DistilBERT\n48 MatMul operands, "
-                        f"{len(ranges['seeds'])} seeds"],
+                        f"DistilBERT\n48 MatMul operands"
+                        f"\n{len(ranges['seeds'])} seeds"],
                        fontsize=8)
     ax.set_xlim(-0.45, 1.65)
     ax.set_ylabel("largest value / median value")

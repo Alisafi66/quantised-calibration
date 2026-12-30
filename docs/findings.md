@@ -226,28 +226,48 @@ seed spread to pair over; intervals are from resampling the evaluation set.
 
 ## F9. Why: the activations the two models present to a fixed scale differ by an order of magnitude
 
-`MECHANISM` `ACTIVATION OUTLIERS` `STATIC CALIBRATION`
+`MECHANISM` `ACTIVATION OUTLIERS` `STATIC CALIBRATION` `FIVE SEEDS` `GRAPH VERIFIED`
 
 Static quantisation sets one scale per tensor, so the largest value in that
 tensor fixes the step size for every other value. The ratio of the largest
 absolute value to the median absolute value is therefore what decides how much
 of the integer grid a typical value is left with.
 
-| Model | Tensors measured | Ratio, median | Ratio, worst |
+| Model | Tensors measured | Ratio, median | Across seeds |
 |---|---|---|---|
-| TF-IDF features | 1 | **3.8** | 3.8 |
-| DistilBERT, MatMul operands | 48 | **38.0** | **928.8** |
+| TF-IDF features | 1 | **3.8** | identical, no seed dependence |
+| DistilBERT, MatMul operands | 48 per seed, 5 seeds | **38.5** | sd 2.6, range 34.9 to 41.4 |
 
-TF-IDF values are non-negative, bounded by the transform and 99.9 per cent
-zero, so a fixed scale costs almost nothing. The transformer's worst tensor
-presents a value 929 times its own median, which is the behaviour Dettmers et
-al. (2022) report for transformer encoders and the reason the attention
-matmuls were excluded from the published INT8 arm.
+The transformer presents a typical tensor with 10.1 times the dynamic range the
+linear model does. TF-IDF values are non-negative, bounded by the transform
+and 99.9 per cent zero, so a fixed scale costs almost nothing there.
 
-Measured on `models/balanced_seed0/fp32.onnx`, which is an earlier export than
-the one behind the published accuracy figures. Activation structure is a
-property of the architecture rather than of the run, but the numbers in this
-table should not be paired with the coverage results elsewhere in this sheet.
+**The median is stable across seeds. The worst tensor is not.**
+
+| Seed | Ratio, median | Ratio, worst | Worst tensor |
+|---|---:|---:|---|
+| 0 | 38.2 | 2756 | `val_321` |
+| 1 | 34.9 | 2166 | `val_321` |
+| 2 | 40.7 | 5513 | `val_321` |
+| 3 | 37.4 | 4198 | `val_321` |
+| 4 | 41.4 | 2389 | `val_321` |
+
+The same operand, `val_321`, is worst in all five runs, but its ratio moves
+between 2166 and 5513. Where the outliers sit is a property of the
+architecture; how large they grow is a property of the run. Only the first of
+those is safe to generalise, which is why the median ratio rather than the
+worst is the quantity this finding rests on. The worst tensor is the behaviour
+Dettmers et al. (2022) report for transformer encoders and the reason the
+attention matmuls were excluded from the published INT8 arm.
+
+**Provenance.** Measured on `models/balanced_seed{0..4}/fp32.onnx`, each of
+which reproduced its committed probability column exactly before any range was
+read. An earlier version of this finding was taken from a single export that
+had not been checked and was later found to be an earlier training run; it
+gave 38.0 against the 38.2 recorded here for the same seed. The number did
+not move, but it had not been entitled to be trusted, and the script now
+refuses a graph that does not match the published probabilities. See
+`run_scheme_decomposition.py --inventory`.
 
 ---
 
