@@ -28,7 +28,7 @@ from qcal.models import TfidfLinear  # noqa: E402
 
 PROC = pathlib.Path("data/processed")
 RAW = pathlib.Path("results/raw")
-TRANSFORMER = pathlib.Path("models/balanced_seed0/fp32.onnx")
+MODELS = pathlib.Path("models")
 
 
 def say(*parts) -> None:
@@ -78,21 +78,33 @@ def summarise(name: str, values: np.ndarray) -> dict:
             "nonzero_fraction": float(nz.size / a.size)}
 
 
-def transformer_ranges(rows: int) -> list[dict]:
+def transformer_ranges(rows: int, variant: str, seed: int) -> list[dict]:
     import onnxruntime as ort
     from transformers import AutoTokenizer
+    from run_scheme_decomposition import check_graph_is_the_published_one
 
-    if not TRANSFORMER.exists():
-        raise SystemExit(f"{TRANSFORMER} is absent; export it before measuring.")
+    fp32 = MODELS / f"{variant}_seed{seed}" / "fp32.onnx"
+    if not fp32.exists():
+        raise SystemExit(f"{fp32} is absent; export it before measuring.")
+
+    tok = AutoTokenizer.from_pretrained("distilbert-base-uncased")
+
+    def encode(texts):
+        enc = tok(list(texts), truncation=True, padding="max_length",
+                  max_length=128, return_tensors="np")
+        return enc["input_ids"], enc["attention_mask"]
+
+    test = read_jsonl(PROC / "test.jsonl", "test")
+    t_ids, t_mask = encode(test.text[:512])
+    check_graph_is_the_published_one(fp32, variant, seed, t_ids, t_mask,
+                                     test.label)
+
     exposed = pathlib.Path("/tmp/fp32_exposed.onnx")
-    names = expose_matmul_inputs(TRANSFORMER, exposed)
+    names = expose_matmul_inputs(fp32, exposed)
     say(f"  exposed {len(names)} activation operands of MatMul nodes")
 
     ptq = read_jsonl(PROC / "ptq_calib.jsonl", "ptq_calib")
-    tok = AutoTokenizer.from_pretrained("distilbert-base-uncased")
-    enc = tok(ptq.text[:rows], truncation=True, padding="max_length",
-              max_length=128, return_tensors="np")
-    ids, mask = enc["input_ids"], enc["attention_mask"]
+    ids, mask = encode(ptq.text[:rows])
 
     sess = ort.InferenceSession(str(exposed), providers=["CPUExecutionProvider"])
     out_names = [o.name for o in sess.get_outputs() if o.name in names]
@@ -125,7 +137,7 @@ def linear_ranges(rows: int, variant: str) -> list[dict]:
     return [summarise("tfidf_features", X)]
 
 
-def main(rows: int, variant: str) -> None:
+def main(rows: int, variant: str, seed: int) -> None:
     say(f"TF-IDF features, {rows} calibration rows")
     lin = linear_ranges(rows, variant)
     for r in lin:
@@ -134,13 +146,13 @@ def main(rows: int, variant: str) -> None:
             f"nonzero {r['nonzero_fraction']:.4%}")
 
     say(f"\nDistilBERT activations entering MatMul, {rows} calibration rows")
-    tr = transformer_ranges(rows)
+    tr = transformer_ranges(rows, variant, seed)
     r_all = [t["max"] / t["median"] for t in tr if t["median"] > 0]
     worst = max(tr, key=lambda t: t["max"] / t["median"] if t["median"] > 0 else 0)
     say(f"  {len(tr)} tensors   ratio median {np.median(r_all):6.1f}   "
         f"max {max(r_all):6.1f}  ({worst['tensor']})")
 
-    out = {"rows": rows, "variant": variant,
+    out = {"rows": rows, "variant": variant, "seed": seed,
            "tfidf": lin, "transformer": tr,
            "tfidf_ratio": lin[0]["max"] / lin[0]["median"],
            "transformer_ratio_median": float(np.median(r_all)),
@@ -154,5 +166,6 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--rows", type=int, default=64)
     ap.add_argument("--variant", default="balanced")
+    ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args()
-    main(a.rows, a.variant)
+    main(a.rows, a.variant, a.seed)
