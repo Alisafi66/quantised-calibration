@@ -1,0 +1,132 @@
+[
+  {
+    "variant": "long_tailed",
+    "family_tag": "roberta",
+    "seed": 0,
+    "model_name": "roberta-base",
+    "max_length": 128,
+    "epochs": 2,
+    "n_train": 40755,
+    "device": "cuda",
+    "train_seconds": 270.8,
+    "smoke": false,
+    "artefacts": {
+      "fp32": {
+        "path": "long_tailed_roberta_seed0\\fp32.onnx",
+        "size_mb": 477.07
+      },
+      "int8": {
+        "path": "long_tailed_roberta_seed0\\int8.onnx",
+        "size_mb": 233.07
+      },
+      "int4": {
+        "path": "long_tailed_roberta_seed0\\int4.onnx",
+        "size_mb": 196.24
+      }
+    }
+  },
+  {
+    "variant": "long_tailed",
+    "family_tag": "roberta",
+    "seed": 1,
+    "model_name": "roberta-base",
+    "max_length": 128,
+    "epochs": 2,
+    "n_train": 40755,
+    "device": "cuda",
+    "train_seconds": 279.7,
+    "smoke": false,
+    "artefacts": {
+      "fp32": {
+        "path": "long_tailed_roberta_seed1\\fp32.onnx",
+        "size_mb": 477.07
+      },
+      "int8": {
+        "path": "long_tailed_roberta_seed1\\int8.onnx",
+        "size_mb": 233.07
+      },
+      "int4": {
+        "path": "long_tailed_roberta_seed1\\int4.onnx",
+        "size_mb": 196.24
+      }
+    }
+  },
+  {
+    "variant": "long_tailed",
+    "family_tag": "roberta",
+    "seed": 2,
+    "model_name": "roberta-base",
+    "max_length": 128,
+    "epochs": 2,
+    "n_train": 40755,
+    "device": "cuda",
+    "train_seconds": 268.1,
+    "smoke": false,
+    "artefacts": {
+      "fp32": {
+        "path": "long_tailed_roberta_seed2\\fp32.onnx",
+        "size_mb": 477.07
+      },
+      "int8": {
+        "path": "long_tailed_roberta_seed2\\int8.onnx",
+        "size_mb": 233.07
+      },
+      "int4": {
+        "path": "long_tailed_roberta_seed2\\int4.onnx",
+        "size_mb": 196.24
+      }
+    }
+  },
+  {
+    "variant": "long_tailed",
+    "family_tag": "roberta",
+    "seed": 3,
+    "model_name": "roberta-base",
+    "max_length": 128,
+    "epochs": 2,
+    "n_train": 40755,
+    "device": "cuda",
+    "train_seconds": 267.6,
+    "smoke": false,
+    "artefacts": {
+      "fp32": {
+        "path": "long_tailed_roberta_seed3\\fp32.onnx",
+        "size_mb": 477.07
+      },
+      "int8": {
+        "path": "long_tailed_roberta_seed3\\int8.onnx",
+        "size_mb": 233.07
+      },
+      "int4": {
+        "path": "long_tailed_roberta_seed3\\int4.onnx",
+        "size_mb": 196.24
+      }
+    }
+  },
+  {
+    "variant": "long_tailed",
+    "family_tag": "roberta",
+    "seed": 4,
+    "model_name": "roberta-base",
+    "max_length": 128,
+    "epochs": 2,
+    "n_train": 40755,
+    "device": "cuda",
+    "train_seconds": 267.7,
+    "smoke": false,
+    "artefacts": {
+      "fp32": {
+        "path": "long_tailed_roberta_seed4\\fp32.onnx",
+        "size_mb": 477.07
+      },
+      "int8": {
+        "path": "long_tailed_roberta_seed4\\int8.onnx",
+        "size_mb": 233.07
+      },
+      "int4": {
+        "path": "long_tailed_roberta_seed4\\int4.onnx",
+        "size_mb": 196.24
+      }
+    }
+  }
+]
