@@ -54,6 +54,16 @@ def resolve_split(variant: str) -> str:
     return name
 
 
+def run_name(variant: str, tag: str, smoke: bool = False) -> str:
+    """What this run writes under. The split it reads is named by `variant`
+    alone; a second model family trains on the same splits and must not
+    overwrite the first one's graphs, probabilities or manifest. A smoke run
+    is named apart for the same reason: 2,000 rows and one epoch must never
+    land on top of a published probability matrix."""
+    base = f"{variant}_{tag}" if tag else variant
+    return f"{base}_smoke" if smoke else base
+
+
 def build_one(cfg: dict, variant: str, seed: int, smoke: bool) -> dict:
     """Train, export and quantise a single seed. Returns a record of what it made."""
     train_name = resolve_split(variant)
@@ -62,18 +72,20 @@ def build_one(cfg: dict, variant: str, seed: int, smoke: bool) -> dict:
 
     mcfg = cfg["model"]
     tcfg = cfg.get("training", {})
+    tag = mcfg.get("family_tag", "")
+    run = run_name(variant, tag, smoke)
     epochs = 1 if smoke else tcfg.get("epochs", 2)
     if smoke:
         rng = np.random.default_rng(seed)
         keep = rng.choice(len(train.text), size=min(2_000, len(train.text)), replace=False)
         train = type(train)([train.text[i] for i in keep], train.label[keep], "smoke")
 
-    out = MODELS / f"{variant}_seed{seed}"
+    out = MODELS / f"{run}_seed{seed}"
     out.mkdir(parents=True, exist_ok=True)
 
     model = CompactTransformer(model_name=mcfg["transformer_name"],
                                max_length=mcfg["max_length"], seed=seed)
-    print(f"[{variant} seed {seed}] device={model.device}  train={len(train):,}  epochs={epochs}")
+    print(f"[{run} seed {seed}] device={model.device}  train={len(train):,}  epochs={epochs}")
 
     t0 = time.time()
     model.fit(train.text, train.label, epochs=epochs,
@@ -93,10 +105,11 @@ def build_one(cfg: dict, variant: str, seed: int, smoke: bool) -> dict:
     i4 = quantise_int4(fp32, out / "int4.onnx")
     print(f"  quantised int4  {model_size_mb(i4):6.1f} MB")
 
-    emit_predictions(model, {"fp32": fp32, "int8": i8, "int4": i4}, variant, seed)
+    emit_predictions(model, {"fp32": fp32, "int8": i8, "int4": i4}, run, seed)
 
     return {
         "variant": variant,
+        "family_tag": tag,
         "seed": seed,
         "model_name": mcfg["transformer_name"],
         "max_length": mcfg["max_length"],
@@ -111,7 +124,7 @@ def build_one(cfg: dict, variant: str, seed: int, smoke: bool) -> dict:
     }
 
 
-def emit_predictions(model, graphs: dict[str, pathlib.Path], variant: str, seed: int) -> None:
+def emit_predictions(model, graphs: dict[str, pathlib.Path], run: str, seed: int) -> None:
     """Write test-set probabilities for every precision, and the calibration split too.
 
     The calibration split is included because temperature re-fitting and split
@@ -128,7 +141,7 @@ def emit_predictions(model, graphs: dict[str, pathlib.Path], variant: str, seed:
             logits = run_session(graph, ids, mask)
             e = np.exp(logits - logits.max(axis=1, keepdims=True))
             out[precision] = (e / e.sum(axis=1, keepdims=True)).astype(np.float32)
-        path = PROBS / f"{variant}_seed{seed}_{split}.npz"
+        path = PROBS / f"{run}_seed{seed}_{split}.npz"
         np.savez_compressed(path, **out)
         print(f"  probabilities   {path.name}  "
               f"({path.stat().st_size / 1024:.0f} KB, n={len(data):,})")
@@ -160,7 +173,8 @@ def main() -> None:
         records.append(build_one(cfg, args.variant, seed, args.smoke))
 
     MODELS.mkdir(parents=True, exist_ok=True)
-    manifest = MODELS / f"manifest_{args.variant}{'_smoke' if args.smoke else ''}.json"
+    run = run_name(args.variant, cfg["model"].get("family_tag", ""), args.smoke)
+    manifest = MODELS / f"manifest_{run}.json"
     manifest.write_text(json.dumps(records, indent=2) + "\n")
     print(f"\n{len(records)} seed(s) in {(time.time() - t0) / 60:.1f} min")
     print(f"manifest: {manifest}")

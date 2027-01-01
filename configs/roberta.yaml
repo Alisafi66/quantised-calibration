@@ -1,0 +1,70 @@
+# The second transformer family, for issue #28. Identical to default.yaml
+# except for the model: same corpus, same splits, same precisions, same
+# statistics, so a difference in coverage is a difference between families.
+# `family_tag` keeps this run's graphs, probabilities and manifest apart from
+# the DistilBERT ones, which are named by variant alone.
+seed_list: [0, 1, 2, 3, 4]        # five seeds per configuration
+
+dataset:
+  name: ag_news                    # the single benchmark; see `variant` below
+  variant: balanced                   # balanced | long_tailed
+  prob_calib_fraction: 0.05        # 6,000 rows; split conformal's coverage spread is
+                                   # 0.28pp here against 0.16pp at 18,000, which does
+                                   # not justify 12,000 training rows and 3x inference
+  long_tail_fractions: [1.0, 0.3, 0.1, 0.03]   # per-class keep rates, RQ1(b)
+  snapshot_date: 2026-10-23              # pinned at first download
+  snapshot_sha256: 3953b10dda67289d            # recorded by scripts/fetch_data.py
+  text_fields: [title, description]
+  label_field: label
+
+model:
+  kind: tfidf_logreg               # tfidf_logreg | transformer
+  transformer_name: roberta-base
+  family_tag: roberta
+  max_length: 128
+
+training:                          # the transformer only; the linear model has no schedule
+  epochs: 2
+  batch_size: 32
+  learning_rate: 5.0e-5
+
+quantisation:
+  precisions: [fp32, int8, int4]   # fp32 is the control condition
+  backend: onnxruntime             # int8 static on MatMul; int4 weight-only, block 128
+  int8_op_types: [MatMul]          # quantising every operator collapses the model
+  calibration_samples: 512         # NOTE: PTQ calibration SET, not probability calibration
+
+evaluation:
+  # Macro-F1 is an OBSERVED COVARIATE, not an eligibility filter. A precision
+  # whose accuracy falls further is interpreted, never excluded; filtering would
+  # have discarded INT4 entirely. `macro_f1_reference_band` only flags cells in
+  # the written results, it does not drop them.
+  macro_f1_reference_band: 1.0
+  drop_cells_outside_band: false
+  ece_bins: 15
+  target_precision: 0.95           # the promise the abstention threshold must keep
+  confidence_signals: [softmax, margin, entropy]
+  baseline: threshold_retune       # the practitioner's first attempt, not a treatment
+  remedies: [temperature_refit, split_conformal]
+  bootstrap_resamples: 2000
+
+device:
+  enabled: false                   # set true when running on the Android device
+  model: Samsung Galaxy Tab S7 FE (SM-T733), Wi-Fi
+  soc: Qualcomm SM7325, 4 x 1.80 GHz + 4 x 2.40 GHz, arm64-v8a
+  ram_gb: 5.25
+  android: "14 (API 34)"
+  governor: schedutil             # recorded because it affects timing stability
+  runtime: onnxruntime-mobile
+  primary_measure: relative_overhead   # ratio against FP32 on the same handset
+  latency_percentiles: [50, 95]        # absolute, secondary, hardware-specific
+  warmup_iterations: 20                # discarded
+  measured_iterations: 200
+  interleave_conditions: true          # thermal drift then affects all cells alike
+  fallback: desktop_cpu_proxy          # declared as a limitation if used
+
+# Conditional extension, not part of the core design. Attempted only if RQ1 and
+# RQ2 complete ahead of schedule, and only with the supervisor informed.
+extensions:
+  second_corpus: open_food_facts
+  enabled: false

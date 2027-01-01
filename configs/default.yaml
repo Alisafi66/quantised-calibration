@@ -6,7 +6,7 @@ dataset:
   name: ag_news                    # the single benchmark; see `variant` below
   variant: balanced                   # balanced | long_tailed
   prob_calib_fraction: 0.05        # 6,000 rows; split conformal's coverage spread is
-                                   # 0.39pp here against 0.22pp at 18,000, which does
+                                   # 0.28pp here against 0.16pp at 18,000, which does
                                    # not justify 12,000 training rows and 3x inference
   long_tail_fractions: [1.0, 0.3, 0.1, 0.03]   # per-class keep rates, RQ1(b)
   snapshot_date: 2026-10-23              # pinned at first download
