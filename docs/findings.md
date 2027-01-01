@@ -204,7 +204,7 @@ Coverage at a threshold carried from FP32, long-tailed split:
 | INT8 weight-only | float | 0.7687 | 46.95% | +0.01 pp |
 
 Balanced split, where the linear model reaches 0.9208 accuracy against the
-transformer's 0.9420, so the two are comparable instruments:
+transformer's 0.9453, so the two are comparable instruments:
 
 | Arm | Accuracy | Coverage | dC |
 |---|---|---|---|

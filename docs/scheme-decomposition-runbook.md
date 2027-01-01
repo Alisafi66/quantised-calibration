@@ -70,8 +70,9 @@ is present and whether it still reproduces the published FP32 probabilities on
 This is not a formality. `models/` is not under version control, so a graph
 directory can hold an earlier training run with nothing recording the fact.
 That case is real: the author's laptop had `models/balanced_seed0` holding a
-coherent export set at 0.8993 accuracy where the published 0.9420 run was
-assumed to be, dated from the exploratory phase. Decomposing on it would have
+coherent export set at 0.8932 accuracy where the published 0.9453 run was
+assumed to be, dated from the exploratory phase. The two disagree on 652 of
+the 7,600 test rows. Decomposing on it would have
 compared new arms against published baselines from a different model, and every
 contrast would have carried a four-point accuracy difference that has nothing
 to do with quantisation.

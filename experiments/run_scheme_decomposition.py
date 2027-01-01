@@ -161,8 +161,9 @@ def inventory(cfg: dict, variants: list[str], seeds: list[int], encode) -> None:
     control, so a graph directory can hold an earlier training run with no
     record saying so, and a decomposition built on one would compare arms from
     a different model against the published baselines. That exact case was
-    found on the author's laptop: a coherent export set at 0.899 accuracy
-    sitting where the published 0.942 run was assumed to be.
+    found on the author's laptop: a coherent export set at 0.893 accuracy
+    sitting where the published 0.945 run was assumed to be, the two
+    disagreeing on 652 of the 7,600 test rows.
     """
     test = read_jsonl(PROC / "test.jsonl", "test")
     ids, mask = encode(test.text[:512])
