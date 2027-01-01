@@ -647,12 +647,70 @@ was available and nearly made.
 
 ---
 
+## F17. The effect is not DistilBERT's. A second family loses coverage the same way
+
+`GENERALISATION` `SECOND FAMILY` `FIVE SEEDS` `RQ2`
+
+RoBERTa-base was fine-tuned on the same long-tailed split, from the same five
+seeds, with the same epochs, learning rate, batch size and sequence length,
+exported through the same path and quantised by the same code. The only thing
+changed is the model. It differs from DistilBERT in tokenizer, pre-training
+objective and depth: 12 layers and 96 encoder matmuls against 6 and 48.
+
+| Family | Arm | Accuracy | Coverage | dC | sem | t(4) | Signs |
+|---|---|---:|---:|---:|---:|---:|---|
+| DistilBERT | FP32 | 0.8663 | 67.36% | | | | |
+| DistilBERT | INT8 static | 0.8436 | 59.24% | **-8.12** | 0.97 | -8.34 | all same |
+| DistilBERT | INT4 weight-only | 0.8649 | 66.62% | -0.74 | 0.29 | -2.57 | mixed |
+| RoBERTa | FP32 | 0.8431 | 63.73% | | | | |
+| RoBERTa | INT8 static | 0.8378 | 59.74% | **-3.98** | 1.17 | -3.39 | all same |
+| RoBERTa | INT4 weight-only | 0.8541 | 63.53% | -0.19 | 0.40 | -0.48 | mixed |
+
+Per-seed differences, RoBERTa INT8: -4.63, -2.84, -8.24, -1.50, -2.71.
+Per-seed differences, RoBERTa INT4: -0.17, -0.89, +0.42, +0.91, -1.22.
+
+**The pattern transfers.** Static INT8 loses coverage on both families, clears
+the critical value of 2.776 on both, and does so with every seed agreeing in
+sign. Weight-only INT4 loses nothing on either, with signs mixed both times.
+The property that matters is the fixed activation scale, not the architecture
+it is applied to.
+
+**The magnitude does not transfer.** RoBERTa loses 3.98 points against
+DistilBERT's 8.12, and about half as much after normalising for its lower
+full-precision coverage: 6.2 per cent of coverage against 12.1 per cent. The
+finding generalises in kind, not in degree, and should be reported that way.
+
+**An accuracy check catches it even less well on RoBERTa.**
+
+| Family | Accuracy loss | Coverage loss | Ratio |
+|---|---:|---:|---:|
+| DistilBERT INT8 | -2.27 pp | -8.12 pp | 3.6x |
+| RoBERTa INT8 | -0.53 pp | -3.98 pp | **7.5x** |
+
+Half a point of accuracy is the kind of figure a deployment review waves
+through. Four points of coverage at the carried threshold is not.
+
+**Limitation.** The training configuration was held identical so that the
+quantisation comparison would be clean, which means RoBERTa was not tuned for
+itself: it reaches 0.8431 against DistilBERT's 0.8663 on the same split, and
+two epochs at 5e-5 suits the smaller model. This does not touch the effect,
+which is measured within family against that family's own full-precision
+model, but it does weaken any claim that RoBERTa is inherently less
+vulnerable. The honest statement is that RoBERTa suffers, not that it suffers
+less.
+
+Balanced-split replication and the scheme decomposition on this family are not
+run. Graphs are on the workstation under `models/long_tailed_roberta_seed*`.
+
+---
+
 ## Scope
 
-One corpus (AG News, pinned 23 October 2026), one architecture (DistilBERT),
-one runtime (ONNX Runtime, CPU). The imbalance axis is measured at five ratios
+One corpus (AG News, pinned 23 October 2026), one runtime (ONNX Runtime,
+CPU). Two transformer families: DistilBERT throughout, and RoBERTa-base on
+the long-tailed split only (F17). The imbalance axis is measured at five ratios
 and the scheme axis at six arms, both on the long-tailed split unless stated.
-Generalisation across corpora and architectures is untested.
+Generalisation across corpora is untested.
 
 ## Reproduction
 
@@ -667,6 +725,7 @@ Generalisation across corpora and architectures is untested.
 | F14 | `device/ios/run_on_device.sh` | `results/device/latency_iphone17_2.json` |
 | F15 | `device/run_benchmark.sh` and `device/ios/run_on_device.sh` | `results/device/latency_*_dynamic.json` |
 | F16 | `experiments/run_tensor_attribution.py` | `results/raw/tensor_attribution_long_tailed.json` |
+| F17 | `experiments/train_transformer.py --config configs/roberta.yaml` | `results/probs/long_tailed_roberta_seed*.npz` |
 | F11 | `run_linear_onnx.py` over five variants, then `run_linear_analysis.py` | `results/figures/10_dose_response_by_family.pdf` |
 | F12 | `experiments/run_simulation_check.py` | `results/raw/simulation_check.json` |
 | F13 | `run_calibration_methods.py` then `run_calibration_analysis.py` | `results/raw/calibration_methods_long_tailed.json` |
